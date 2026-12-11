@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 
 {% block title %}Dr. Rajan Poudel (Rajan Poudel) | MBBS Scholar &amp; Oncology Researcher — Nepal{% endblock %}
-{% block meta_description %}Dr. Rajan Poudel (Rajan Poudel) — MBBS Scholar at Chitwan Medical College, Nepal. Official medical portfolio featuring his MBBS journey, clinical focus, and OncoCare daily cancer research notes.{% endblock %}
+{% block meta_description %}Dr. Rajan Poudel (Rajan Poudel) — MBBS Scholar at Chitwan Medical College in Nepal. Official medical portfolio featuring his MBBS journey, clinical focus, and OncoCare cancer research reading log.{% endblock %}
 
 {% block structured_data %}
 <script type="application/ld+json">
@@ -55,8 +55,7 @@
         "Cancer Research",
         "Immunotherapy",
         "Targeted Cancer Therapy",
-        "Preventive Healthcare",
-        "Medical Informatics"
+        "Preventive Healthcare"
       ],
       "sameAs": [
         "https://linktr.ee/rajanpoudel",
@@ -78,42 +77,13 @@
       "@id": "{{ site_url }}/#website",
       "url": "{{ site_url }}/",
       "name": "Dr. Rajan Poudel | MBBS & OncoCare",
-      "description": "Official medical portfolio and OncoCare oncology reading portal of Dr. Rajan Poudel (Rajan Poudel) in Nepal."
+      "description": "Official medical portfolio and OncoCare cancer research portal of Dr. Rajan Poudel (Rajan Poudel) in Nepal."
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
         { "@type": "ListItem", "position": 1, "name": "Dr. Rajan Poudel", "item": "{{ site_url }}/" },
-        { "@type": "ListItem", "position": 2, "name": "OncoCare Portal", "item": "{{ site_url }}/oncocare" }
-      ]
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Who is Dr. Rajan Poudel?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Dr. Rajan Poudel (Rajan Poudel) is an MBBS scholar at Chitwan Medical College (CMC) in Nepal focusing on clinical medicine, patient-centered care, and daily oncology research documented on his OncoCare portal."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Where is Rajan Poudel studying MBBS?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Dr. Rajan Poudel is pursuing his Bachelor of Medicine, Bachelor of Surgery (MBBS) at Chitwan Medical College (CMC) in Bharatpur, Chitwan, Nepal."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is OncoCare by Dr. Rajan Poudel?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "OncoCare is Dr. Rajan Poudel's dedicated cancer literature portal featuring concise daily reading notes from peer-reviewed oncology articles and a curated spotlight on the most effective treatments found so far."
-          }
-        }
+        { "@type": "ListItem", "position": 2, "name": "OncoCare", "item": "{{ site_url }}/oncocare" }
       ]
     }
   ]
@@ -122,242 +92,264 @@
 {% endblock %}
 
 {% block content %}
-<!-- ===== Hero Section ===== -->
-<section class="hero-section" id="home" aria-labelledby="hero-title">
+<!-- ===== Hero Section (Restored 3D Elements & Orbit Stage) ===== -->
+<section class="hero section" id="hero" aria-labelledby="hero-heading">
+    <div class="hero-bg-glow g1" aria-hidden="true"></div>
+    <div class="hero-bg-glow g2" aria-hidden="true"></div>
+
+    <!-- Floating 3D Medical Elements -->
+    <div class="hero-3d-elements" aria-hidden="true">
+        <div class="floating-element dna-helix">
+            <div class="dna-strand">
+                <div class="dna-node"></div>
+                <div class="dna-node right"></div>
+                <div class="dna-node"></div>
+                <div class="dna-node right"></div>
+                <div class="dna-node"></div>
+                <div class="dna-node right"></div>
+            </div>
+        </div>
+        <div class="floating-element heartbeat-line">
+            <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                <path class="ekg-path" d="M0,30 L35,30 L48,10 L58,50 L70,20 L82,40 L92,30 L130,30 L142,8 L152,52 L162,16 L172,42 L182,30 L200,30"/>
+            </svg>
+        </div>
+        <div class="floating-element medical-cross"><div class="cross-shape"></div></div>
+        <div class="floating-element pill-capsule">
+            <div class="pill-half left"></div>
+            <div class="pill-half right"></div>
+        </div>
+    </div>
+
     <div class="container">
-        <div class="hero-grid">
-            <div class="hero-copy">
-                <div class="eyebrow-pill">
-                    <span class="live-dot"></span>
+        <div class="hero-layout">
+            <div class="hero-content">
+                <div class="hero-badge">
+                    <div class="pulse-dot"></div>
                     <span>MBBS Scholar &bull; Chitwan Medical College, Nepal</span>
                 </div>
 
-                <h1 id="hero-title">
-                    Dr. <span class="name-accent">Rajan Poudel</span>
-                </h1>
+                <h1 id="hero-heading">Dr. <span>Rajan Poudel</span></h1>
 
                 <p class="hero-subtitle">
-                    Future Physician &bull; Clinical Oncology Learner &bull; Health Advocate
+                    MBBS Student<span class="sep">/</span>Future Physician
                 </p>
 
-                <p class="hero-lead">
-                    Known as <strong>Rajan Poudel</strong>, I am an MBBS scholar in Nepal dedicated to mastering human biology, compassionate bedside medicine, and tracking daily breakthroughs in cancer care through <strong>OncoCare</strong>.
+                <p class="hero-tagline">
+                    Known as <strong>Rajan Poudel</strong>—dedicated to clinical medicine, empathetic patient care, and tracking daily cancer research breakthroughs through <strong>OncoCare</strong>.
                 </p>
 
-                <div class="hero-ctas">
+                <div class="hero-buttons">
                     <a href="{{ url_for('oncocare') }}" class="btn btn-primary">
                         <i class="ri-microscope-line"></i> Explore OncoCare
                     </a>
                     <a href="#contact" class="btn btn-outline">
-                        <i class="ri-chat-3-line"></i> Quick Message
+                        <i class="ri-chat-smile-2-line"></i> Get in Touch
                     </a>
-                    <a href="{{ url_for('static', filename='Rajan-Poudel-cv.pdf') }}" class="btn btn-soft" download>
-                        <i class="ri-download-2-line"></i> CV
+                    <a href="{{ url_for('static', filename='Rajan-Poudel-cv.pdf') }}" class="btn btn-outline" download>
+                        <i class="ri-download-2-line"></i> Download CV
                     </a>
-                </div>
-
-                <div class="hero-metrics">
-                    <div class="metric-chip">
-                        <strong>MBBS</strong>
-                        <span>Chitwan Medical College</span>
-                    </div>
-                    <div class="metric-chip">
-                        <strong>OncoCare</strong>
-                        <span>{{ article_count if article_count else 'Daily' }} Cancer Notes</span>
-                    </div>
-                    <div class="metric-chip">
-                        <strong>Nepal</strong>
-                        <span>Clinical &amp; Public Health</span>
-                    </div>
                 </div>
             </div>
 
-            <div class="hero-3d-stage tilt-3d" aria-label="Interactive 3D DNA and Cellular Visualization">
-                <div class="stage-badge-top">
-                    <i class="ri-dna-line" style="color:var(--teal-deep)"></i>
-                    <span>3D MOLECULAR HELIX &bull; MOVE POINTER</span>
+            <div class="hero-orbit-stage" aria-hidden="true">
+                <div class="orbit-core">
+                    <i class="ri-heart-pulse-line"></i>
                 </div>
-
-                <canvas id="dna-3d-canvas"></canvas>
-
-                <div class="stage-vital-card">
-                    <div class="vital-left">
-                        <div class="vital-icon"><i class="ri-heart-pulse-fill"></i></div>
-                        <div>
-                            <small>Clinical Focus</small>
-                            <strong>Medicine &amp; Oncology Literacy</strong>
-                        </div>
-                    </div>
-                    <span class="vital-bpm">72 BPM</span>
-                </div>
+                <div class="orbit-ring"><i></i></div>
+                <div class="orbit-ring"><i></i></div>
+                <div class="orbit-ring"><i></i></div>
+                <div class="orbit-label l1"><strong>01 / BIO</strong>human physiology</div>
+                <div class="orbit-label l2"><strong>02 / MBBS</strong>clinical care</div>
+                <div class="orbit-label l3"><strong>03 / ONCOCARE</strong>cancer research</div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ===== Clinical Strip ===== -->
-<div class="clinical-strip" aria-hidden="true">
-    <div class="ticker-track">
-        <span><i class="ri-stethoscope-line"></i> DR. RAJAN POUDEL &bull; MBBS</span>
-        <span><i class="ri-microscope-line"></i> ONCOCARE DAILY CANCER RESEARCH</span>
-        <span><i class="ri-hospital-line"></i> CHITWAN MEDICAL COLLEGE, NEPAL</span>
-        <span><i class="ri-heart-pulse-line"></i> EVIDENCE-BASED CLINICAL CARE</span>
-        <span><i class="ri-capsule-line"></i> TARGETED &amp; IMMUNOTHERAPY NOTES</span>
-        <span><i class="ri-stethoscope-line"></i> DR. RAJAN POUDEL &bull; MBBS</span>
-        <span><i class="ri-microscope-line"></i> ONCOCARE DAILY CANCER RESEARCH</span>
-        <span><i class="ri-hospital-line"></i> CHITWAN MEDICAL COLLEGE, NEPAL</span>
-        <span><i class="ri-heart-pulse-line"></i> EVIDENCE-BASED CLINICAL CARE</span>
-        <span><i class="ri-capsule-line"></i> TARGETED &amp; IMMUNOTHERAPY NOTES</span>
+<!-- ===== Signal Rail ===== -->
+<div class="signal-rail" aria-hidden="true">
+    <div class="signal-track">
+        <span>Dr. Rajan Poudel &bull; MBBS</span>
+        <span>Chitwan Medical College, Nepal</span>
+        <span>OncoCare Cancer Research</span>
+        <span>Evidence-Based Medicine</span>
+        <span>Dr. Rajan Poudel &bull; MBBS</span>
+        <span>Chitwan Medical College, Nepal</span>
+        <span>OncoCare Cancer Research</span>
+        <span>Evidence-Based Medicine</span>
     </div>
 </div>
 
-<!-- ===== MBBS Journey & About Section ===== -->
-<section class="section" id="journey" aria-labelledby="journey-title">
+<!-- ===== About Section ===== -->
+<section class="about section" id="about" aria-labelledby="about-heading">
     <div class="container">
-        <div class="journey-grid">
-            <div class="portrait-3d-wrap reveal">
-                <div class="portrait-card tilt-3d">
+        <div class="section-header reveal">
+            <div class="section-tag"><i class="ri-user-heart-line"></i> About Me</div>
+            <h2 class="section-title" id="about-heading">The physician in training behind the pulse.</h2>
+            <p class="section-subtitle">My journey in MBBS medicine, clinical observation, and oncology literature.</p>
+        </div>
+
+        <div class="about-grid">
+            <div class="about-image-wrapper reveal">
+                <div class="about-image-card">
                     <img src="{{ url_for('static', filename='img/rajan-about.jpg') }}"
-                         alt="Dr. Rajan Poudel (Rajan Poudel) — MBBS Scholar at Chitwan Medical College, Nepal"
+                         alt="Dr. Rajan Poudel (Rajan Poudel) - MBBS Scholar at Chitwan Medical College, Nepal"
                          loading="lazy">
-                    <div class="portrait-float-tag">
-                        <small>ACADEMIC TRACK</small>
-                        <strong>MBBS &bull; CMC Nepal</strong>
+                </div>
+                <div class="about-image-decor" aria-hidden="true"></div>
+            </div>
+
+            <div class="about-text reveal">
+                <h2>I'm <span class="highlight">Dr. Rajan Poudel</span></h2>
+                <p class="about-role">MBBS Scholar &bull; Chitwan Medical College (CMC), Nepal</p>
+                <p>
+                    I am <strong>Rajan Poudel</strong>, an MBBS student at Chitwan Medical College in Nepal with a deep commitment to clinical medicine and patient well-being. Alongside my medical training, I read peer-reviewed cancer studies daily—attaching short clinical takeaways to each paper I review on <strong>OncoCare</strong>.
+                </p>
+
+                <div class="about-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">MBBS</div>
+                        <div class="stat-label">Medical Scholar</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ article_count if article_count else 'Daily' }}</div>
+                        <div class="stat-label">Studies Reviewed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">CMC</div>
+                        <div class="stat-label">Chitwan, Nepal</div>
                     </div>
                 </div>
-            </div>
 
-            <div class="journey-copy reveal">
-                <div class="eyebrow-pill">
-                    <i class="ri-user-heart-line"></i>
-                    <span>The Physician Path</span>
-                </div>
-
-                <h2 id="journey-title" style="font-family:var(--font-serif);font-size:clamp(2.1rem,4vw,3rem);font-weight:400;line-height:1.12;margin:14px 0 14px;">
-                    Medicine guided by <em>curiosity</em> and human warmth.
-                </h2>
-
-                <p>
-                    I am <strong>Dr. Rajan Poudel</strong> (Rajan Poudel), currently pursuing my <strong>MBBS at Chitwan Medical College (CMC)</strong> in Nepal. Every day of medical school deepens my respect for the complexity of human physiology and the quiet strength of patients.
-                </p>
-
-                <p>
-                    Beyond textbooks, I dedicate time each day to reading peer-reviewed oncology studies—distilling dense clinical papers into clear, bite-sized takeaways on <strong>OncoCare</strong>. When helpful, I use simple digital tools to organize medical knowledge cleanly, always keeping patient health at the center.
-                </p>
-
-                <div class="mbbs-stages">
-                    <article class="stage-card is-current">
-                        <span class="stage-code">01 / PRE-CLINICAL</span>
-                        <h4>Foundational Sciences</h4>
-                        <p>Anatomy, Physiology &amp; Biochemistry — understanding the living blueprint.</p>
-                    </article>
-                    <article class="stage-card">
-                        <span class="stage-code">02 / CLINICAL</span>
-                        <h4>Pathology &amp; Bedside</h4>
-                        <p>Connecting disease mechanisms with physical diagnosis and empathetic care.</p>
-                    </article>
-                    <article class="stage-card">
-                        <span class="stage-code">03 / ONCOLOGY</span>
-                        <h4>OncoCare Literature</h4>
-                        <p>Daily review of cancer trials, targeted therapies &amp; clinical outcomes.</p>
-                    </article>
+                <div class="about-tags">
+                    <span class="about-tag"><i class="ri-stethoscope-line"></i>Clinical Medicine</span>
+                    <span class="about-tag"><i class="ri-microscope-line"></i>Oncology Literature</span>
+                    <span class="about-tag"><i class="ri-heart-pulse-line"></i>Human Physiology</span>
+                    <span class="about-tag"><i class="ri-shield-cross-line"></i>Preventive Health</span>
                 </div>
             </div>
         </div>
     </div>
 </section>
 
-<!-- ===== Clinical Pillars Section ===== -->
-<section class="section pillars-section" id="pillars" aria-labelledby="pillars-title">
+<!-- ===== Medical Focus & Trajectory Section ===== -->
+<section class="lab-section section" id="focus" aria-labelledby="focus-heading">
     <div class="container">
-        <div class="section-head centered reveal">
-            <div class="eyebrow-pill">
-                <i class="ri-pulse-line"></i>
-                <span>Medical Focus</span>
-            </div>
-            <h2 id="pillars-title">Built around <em>clinical clarity</em>, not noise.</h2>
-            <p>Four core disciplines shaping Dr. Rajan Poudel’s daily medical study, research habits, and community health outlook.</p>
+        <div class="section-header reveal">
+            <div class="section-tag"><i class="ri-pulse-line"></i> Medical Focus</div>
+            <h2 class="section-title" id="focus-heading">Guided by science and empathy.</h2>
+            <p class="section-subtitle">How I approach medical education, clinical curiosity, and cancer research.</p>
         </div>
 
-        <div class="pillars-grid">
-            <article class="pillar-card tilt-3d reveal">
-                <div class="pillar-icon"><i class="ri-stethoscope-line"></i></div>
-                <h3>Clinical Medicine</h3>
-                <p>Grounding every clinical observation in pathophysiology, careful history taking, and patient dignity.</p>
-                <span class="pillar-tag">MBBS CORE</span>
+        <div class="lab-grid">
+            <article class="lab-card reveal">
+                <small>01 / CLINICAL PHILOSOPHY</small>
+                <h3>Every symptom tells a human story.</h3>
+                <p>Great medical care starts with attentive listening, solid grounding in anatomy and pathology, and translating complex research into clarity for patients and peers.</p>
             </article>
-
-            <article class="pillar-card is-oncology tilt-3d reveal">
-                <div class="pillar-icon"><i class="ri-microscope-line"></i></div>
-                <h3>Oncology Reading</h3>
-                <p>Daily review of cancer journals—translating trial findings into concise notes inside OncoCare.</p>
-                <span class="pillar-tag">DAILY HABIT</span>
+            <article class="lab-card reveal">
+                <small>02 / DAILY PRACTICE</small>
+                <ul class="lab-list">
+                    <li><span class="lab-index">A</span><div><b>Study the living system</b>Master foundational MBBS sciences with rigor.</div></li>
+                    <li><span class="lab-index">B</span><div><b>Read oncology daily</b>Review new cancer trials and capture a short takeaway on each paper.</div></li>
+                    <li><span class="lab-index">C</span><div><b>Care with compassion</b>Keep patient dignity at the heart of every clinical step.</div></li>
+                </ul>
             </article>
+        </div>
 
-            <article class="pillar-card tilt-3d reveal">
-                <div class="pillar-icon"><i class="ri-shield-cross-line"></i></div>
-                <h3>Preventive Health</h3>
-                <p>Focusing on early screening, clear health literacy, and accessible medical awareness across Nepal.</p>
-                <span class="pillar-tag">PUBLIC HEALTH</span>
+        <div class="trajectory reveal">
+            <article class="trajectory-card active">
+                <span>STAGE 01 / PRE-CLINICAL</span>
+                <h4>Foundational Sciences</h4>
+                <p>Anatomy, Physiology, and Biochemistry—building the blueprint of the human body.</p>
             </article>
+            <article class="trajectory-card">
+                <span>STAGE 02 / CLINICAL</span>
+                <h4>Pathology &amp; Bedside</h4>
+                <p>Connecting disease mechanisms with physical examination and clinical reasoning.</p>
+            </article>
+            <article class="trajectory-card">
+                <span>STAGE 03 / RESEARCH</span>
+                <h4>OncoCare &amp; Oncology</h4>
+                <p>Tracking high-efficacy cancer therapies and peer-reviewed evidence daily.</p>
+            </article>
+        </div>
 
-            <article class="pillar-card tilt-3d reveal">
-                <div class="pillar-icon"><i class="ri-file-list-3-line"></i></div>
-                <h3>Medical Informatics</h3>
-                <p>Using lightweight software literacy (and GlobSoft initiatives) strictly to organize clinical knowledge.</p>
-                <span class="pillar-tag">SUPPORT TOOL</span>
+        <!-- Simplified Medical Competencies -->
+        <div class="skills-grid reveal" style="margin-top:32px;">
+            <article class="skill-card">
+                <div class="skill-icon-wrap"><i class="ri-stethoscope-line"></i></div>
+                <h3>Clinical Reasoning</h3>
+                <p>Structured history taking, bedside observation, and differential thinking.</p>
+            </article>
+            <article class="skill-card">
+                <div class="skill-icon-wrap"><i class="ri-microscope-line"></i></div>
+                <h3>Oncology Literature</h3>
+                <p>Reading daily cancer articles and distilling key clinical outcomes.</p>
+            </article>
+            <article class="skill-card">
+                <div class="skill-icon-wrap"><i class="ri-hospital-line"></i></div>
+                <h3>Preventive Healthcare</h3>
+                <p>Community health awareness, screening literacy, and patient education in Nepal.</p>
             </article>
         </div>
     </div>
 </section>
 
-<!-- ===== OncoCare Live Spotlight ===== -->
-<section class="section" id="oncocare-preview" aria-labelledby="oncocare-title">
+<!-- ===== Project OncoCare Section ===== -->
+<section class="section" id="oncocare" aria-labelledby="oncocare-heading">
     <div class="container">
-        <div class="onco-spotlight-box reveal">
+        <div class="section-header reveal">
+            <div class="section-tag"><i class="ri-microscope-line"></i> Featured Project</div>
+            <h2 class="section-title" id="oncocare-heading">OncoCare Portal</h2>
+            <p class="section-subtitle">A dedicated space where I log the cancer research articles I read, my short takeaways, and the most effective treatments found so far.</p>
+        </div>
+
+        <div class="oncocare-banner reveal">
             <div>
-                <div class="onco-badge-light">
+                <div class="hero-badge" style="margin-bottom:10px;">
                     <span class="live-dot"></span>
-                    <span>ONCOCARE PORTAL &bull; LIVE LITERATURE LOG</span>
+                    <span>ONCOCARE &bull; CANCER RESEARCH LOG</span>
                 </div>
-                <h3 id="oncocare-title">Daily Cancer Notes &amp; Most Effective Treatments Found So Far.</h3>
+                <h3>Tracking what works best in modern oncology.</h3>
                 <p>
-                    Every day I read oncology research articles and publish short, easy-to-understand clinical notes—plus a dedicated spotlight on the strongest evidence-backed treatments uncovered so far.
+                    Each paper I read gets a concise takeaway so anyone can understand the core finding quickly—paired with a highlighted spotlight on the strongest treatment evidence discovered so far.
                 </p>
-                <a href="{{ url_for('oncocare') }}" class="btn btn-soft">
-                    Open OncoCare Portal <i class="ri-arrow-right-up-line"></i>
+                <a href="{{ url_for('oncocare') }}" class="btn btn-primary">
+                    Enter OncoCare Portal <i class="ri-arrow-right-up-line"></i>
                 </a>
             </div>
 
-            <div class="treatment-highlight-panel">
-                <small><i class="ri-award-line"></i> Most Effective Treatment Spotlight</small>
+            <div class="treatment-spotlight-box">
+                <small><i class="ri-award-line"></i> Most Effective Treatment Found So Far</small>
                 {% if primary_treatment %}
                     <h4>{{ primary_treatment.treatment_name }}</h4>
-                    <p>{{ primary_treatment.efficacy_summary }}</p>
-                    <span class="treatment-target-pill">{{ primary_treatment.target_cancer }}</span>
+                    <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:10px;">{{ primary_treatment.efficacy_summary }}</p>
+                    <span class="cat-pill">{{ primary_treatment.target_cancer }}</span>
                 {% else %}
-                    <h4>Targeted &amp; Checkpoint Immunotherapy</h4>
-                    <p>Curated spotlight managed directly from Dr. Rajan Poudel’s clinical dashboard as new trials are reviewed.</p>
-                    <span class="treatment-target-pill">Updated via Admin Dashboard</span>
+                    <h4>Evidence Spotlight</h4>
+                    <p style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:10px;">Updated live from Dr. Rajan Poudel's dashboard as new oncology breakthroughs are reviewed.</p>
+                    <span class="cat-pill">Managed in Dashboard</span>
                 {% endif %}
             </div>
         </div>
 
         {% if latest_articles %}
-        <div class="notes-preview-grid">
+        <div class="research-grid">
             {% for art in latest_articles %}
-            <article class="article-note-card reveal">
+            <article class="research-card reveal">
                 <div>
-                    <div class="note-meta">
-                        <span class="note-cat">{{ art.cancer_type }}</span>
-                        <span class="note-date">{{ art.read_date }}</span>
+                    <div class="research-meta">
+                        <span class="cat-pill">{{ art.cancer_type }}</span>
+                        <span class="date-txt">{{ art.read_date }}</span>
                     </div>
                     <h4 style="margin-top:12px;">{{ art.title }}</h4>
                     <p style="margin-top:8px;">{{ art.short_note }}</p>
                 </div>
-                <div class="note-footer">
-                    <span class="note-source">{{ art.source_name or 'Clinical Journal' }}</span>
-                    <a href="{{ url_for('oncocare') }}">Read in OncoCare &rarr;</a>
+                <div class="research-footer">
+                    <span style="color:var(--text-muted);">{{ art.source_name or 'Research Article' }}</span>
+                    <a href="{{ url_for('oncocare') }}">View in OncoCare &rarr;</a>
                 </div>
             </article>
             {% endfor %}
@@ -367,102 +359,100 @@
 </section>
 
 <!-- ===== 4-Step Minimal Contact Section ===== -->
-<section class="section" id="contact" aria-labelledby="contact-title">
+<section class="contact section" id="contact" aria-labelledby="contact-heading">
     <div class="container">
-        <div class="section-head centered reveal">
-            <div class="eyebrow-pill">
-                <i class="ri-chat-heart-line"></i>
-                <span>Quick Connect</span>
-            </div>
-            <h2 id="contact-title">A calmer way to <em>say hello</em>.</h2>
-            <p>No long forms. Just 4 quick taps so your note reaches Dr. Rajan Poudel cleanly.</p>
+        <div class="section-header reveal">
+            <div class="section-tag"><i class="ri-mail-send-line"></i> Contact</div>
+            <h2 class="section-title" id="contact-heading">Open a channel.</h2>
+            <p class="section-subtitle">No tedious forms—just 4 quick taps to reach Dr. Rajan Poudel.</p>
         </div>
 
-        <div class="contact-layout">
-            <aside class="contact-sidebar-info reveal">
-                <h3>Direct Clinical &amp; Academic Desk</h3>
-                <p>Questions about MBBS life in Nepal, an article note on OncoCare, or healthcare research collaborations? Reach out directly below.</p>
+        <div class="contact-grid">
+            <div class="contact-info reveal">
+                <h3>Connect with<br>Dr. Rajan Poudel.</h3>
+                <p>Academic questions, MBBS collaborations, or thoughts on an oncology paper in OncoCare—send a quick message anytime.</p>
 
-                <div class="direct-line">
-                    <i class="ri-mail-line"></i>
-                    <div>
-                        <small>Email</small>
+                <div class="contact-visual" aria-hidden="true">
+                    <div class="contact-wave"></div>
+                    <em>DIRECT DESK</em>
+                </div>
+
+                <div class="contact-detail">
+                    <div class="contact-detail-icon"><i class="ri-mail-line"></i></div>
+                    <div class="contact-detail-text">
+                        <span>Email</span>
                         <a href="mailto:info@rajan-poudel.com.np">info@rajan-poudel.com.np</a>
                     </div>
                 </div>
 
-                <div class="direct-line">
-                    <i class="ri-phone-line"></i>
-                    <div>
-                        <small>Phone</small>
+                <div class="contact-detail">
+                    <div class="contact-detail-icon"><i class="ri-phone-line"></i></div>
+                    <div class="contact-detail-text">
+                        <span>Phone</span>
                         <a href="tel:+9779802922270">+977 9802922270</a>
                     </div>
                 </div>
 
-                <div class="direct-line">
-                    <i class="ri-map-pin-line"></i>
-                    <div>
-                        <small>Institution</small>
-                        <span>Chitwan Medical College, Nepal</span>
+                <div class="contact-detail">
+                    <div class="contact-detail-icon"><i class="ri-hospital-line"></i></div>
+                    <div class="contact-detail-text">
+                        <span>Institution</span>
+                        <strong>Chitwan Medical College, Nepal</strong>
                     </div>
                 </div>
-            </aside>
+            </div>
 
-            <div class="wizard-card reveal" id="contactWizard">
+            <div class="contact-form-wrapper reveal" id="contactWizard">
                 <div id="wizardStepsBody">
                     <div class="wizard-progress">
                         <span class="wizard-step-label" id="wizardStepLabel">STEP 01 / 04</span>
                         <div class="wizard-dots" aria-hidden="true">
-                            <span class="is-active"></span>
-                            <span></span>
-                            <span></span>
-                            <span></span>
+                            <span class="is-active"></span><span></span><span></span><span></span>
                         </div>
                     </div>
 
-                    <div id="articleRefBanner" class="eyebrow-pill" style="display:none;margin-bottom:14px;">
-                        <i class="ri-article-line"></i>
-                        <span></span>
+                    <div id="articleRefBanner" class="section-tag" style="display:none;margin-bottom:14px;">
+                        <i class="ri-article-line"></i><span></span>
                     </div>
                     <input type="hidden" id="contactArticleRef" value="">
 
-                    <!-- Step 1: Yes / No -->
+                    <!-- Step 1: Yes/No -->
                     <div class="wizard-step is-active" data-step="1">
-                        <h3 class="wizard-question">Want to send a message to Dr. Rajan Poudel?</h3>
-                        <p class="wizard-hint">Tap one option to continue.</p>
+                        <h3 class="wizard-question">Wanna put a message to me?</h3>
+                        <p class="wizard-hint">Choose an option below.</p>
                         <div class="choice-pair">
                             <button type="button" class="choice-btn" id="wizardYesBtn">
                                 <i class="ri-send-plane-2-line"></i>
-                                <strong>Yes, let's connect</strong>
-                                <span>Takes about 20 seconds</span>
+                                <strong>Yes</strong>
+                                <span>Send a quick message</span>
                             </button>
                             <button type="button" class="choice-btn" id="wizardNoBtn">
                                 <i class="ri-eye-line"></i>
-                                <strong>No, just browsing</strong>
-                                <span>Exploring portfolio &amp; OncoCare</span>
+                                <strong>No</strong>
+                                <span>Just exploring the site</span>
                             </button>
                         </div>
                     </div>
 
                     <!-- Step 2: Topic -->
                     <div class="wizard-step" data-step="2">
-                        <h3 class="wizard-question">What is your note about?</h3>
-                        <p class="wizard-hint">Pick the closest match.</p>
+                        <h3 class="wizard-question">What is this regarding?</h3>
+                        <p class="wizard-hint">Tap one category.</p>
                         <div class="topic-pills">
                             <button type="button" class="choice-btn topic-choice is-selected" data-topic="Medical / MBBS">
                                 <i class="ri-stethoscope-line"></i>
                                 <strong>Medical / MBBS</strong>
-                                <span>Study, rotations &amp; academics</span>
+                                <span>Academics &amp; medicine</span>
                             </button>
                             <button type="button" class="choice-btn topic-choice" data-topic="OncoCare Research">
                                 <i class="ri-microscope-line"></i>
                                 <strong>OncoCare Research</strong>
-                                <span>Cancer articles &amp; treatment notes</span>
+                                <span>Cancer articles &amp; treatments</span>
                             </button>
                             <button type="button" class="choice-btn topic-choice" data-topic="Collaboration">
                                 <i class="ri-team-line"></i>
                                 <strong>Collaboration</strong>
-                                <span>Health projects &amp; research</span>
+                                <span>Research or health initiative</span>
                             </button>
                             <button type="button" class="choice-btn topic-choice" data-topic="Quick Hello">
                                 <i class="ri-chat-smile-2-line"></i>
@@ -477,36 +467,34 @@
 
                     <!-- Step 3: Name & Email -->
                     <div class="wizard-step" data-step="3">
-                        <h3 class="wizard-question">Who am I speaking with?</h3>
-                        <p class="wizard-hint">Just your name and email so I can reply.</p>
-                        <div class="field-stack">
-                            <div class="field-group">
-                                <label for="contactName">Your Name</label>
-                                <input type="text" id="contactName" placeholder="e.g., Dr. Sita Sharma" autocomplete="name">
-                            </div>
-                            <div class="field-group">
-                                <label for="contactEmail">Your Email</label>
-                                <input type="email" id="contactEmail" placeholder="name@example.com" autocomplete="email">
-                            </div>
+                        <h3 class="wizard-question">Who should I reply to?</h3>
+                        <p class="wizard-hint">Just your name and email.</p>
+                        <div class="form-group">
+                            <label for="contactName">Your Name</label>
+                            <input type="text" id="contactName" placeholder="e.g., Sita Sharma" autocomplete="name">
+                        </div>
+                        <div class="form-group">
+                            <label for="contactEmail">Your Email</label>
+                            <input type="email" id="contactEmail" placeholder="name@example.com" autocomplete="email">
                         </div>
                         <div class="wizard-nav">
                             <button type="button" class="btn btn-outline btn-sm" data-go-step="2">&larr; Back</button>
-                            <button type="button" class="btn btn-primary btn-sm" id="step3NextBtn">Continue &rarr;</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="step3NextBtn">Next &rarr;</button>
                         </div>
                     </div>
 
-                    <!-- Step 4: Short Message -->
+                    <!-- Step 4: Message -->
                     <div class="wizard-step" data-step="4">
-                        <h3 class="wizard-question">Drop your short message.</h3>
-                        <p class="wizard-hint">Keep it brief—every message goes directly to my dashboard.</p>
-                        <div class="field-group">
+                        <h3 class="wizard-question">Your short message</h3>
+                        <p class="wizard-hint">Delivered straight to my dashboard.</p>
+                        <div class="form-group">
                             <label for="contactMessage">Message</label>
-                            <textarea id="contactMessage" rows="4" placeholder="Write your message here..."></textarea>
+                            <textarea id="contactMessage" rows="3" placeholder="Write your message..."></textarea>
                         </div>
                         <div class="wizard-nav">
                             <button type="button" class="btn btn-outline btn-sm" data-go-step="3">&larr; Back</button>
                             <button type="button" class="btn btn-primary btn-sm" id="wizardSubmitBtn">
-                                <i class="ri-send-plane-fill"></i> Send Note
+                                <i class="ri-send-plane-fill"></i> Send Message
                             </button>
                         </div>
                     </div>
@@ -514,51 +502,25 @@
                     <div class="wizard-error" id="wizardError" role="alert"></div>
                 </div>
 
-                <!-- Friendly "No" Response -->
+                <!-- No Box -->
                 <div id="wizardNoBox" class="wizard-result-box" style="display:none;">
                     <div class="wizard-result-icon"><i class="ri-heart-pulse-line"></i></div>
-                    <h3 style="font-family:var(--font-serif);font-size:1.8rem;margin-bottom:8px;">Wishing you great health!</h3>
-                    <p style="color:var(--ink-secondary);margin-bottom:20px;">
-                        Thank you for visiting. Feel free to explore my daily oncology notes on <strong>OncoCare</strong> anytime.
-                    </p>
+                    <h3 style="font-family:var(--font-display);font-size:1.5rem;margin-bottom:8px;">Wishing you good health!</h3>
+                    <p style="color:var(--text-secondary);margin-bottom:20px;">Feel free to explore my cancer research log on OncoCare anytime.</p>
                     <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-                        <a href="{{ url_for('oncocare') }}" class="btn btn-primary btn-sm">Visit OncoCare</a>
-                        <button type="button" class="btn btn-outline btn-sm" id="wizardReopenBtn">Actually, send a note</button>
+                        <a href="{{ url_for('oncocare') }}" class="btn btn-primary btn-sm">Open OncoCare</a>
+                        <button type="button" class="btn btn-outline btn-sm" id="wizardReopenBtn">Send a message instead</button>
                     </div>
                 </div>
 
-                <!-- Success Receipt -->
+                <!-- Success Box -->
                 <div id="wizardSuccessBox" class="wizard-result-box" style="display:none;">
                     <div class="wizard-result-icon"><i class="ri-checkbox-circle-line"></i></div>
-                    <h3 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:8px;">Note received cleanly.</h3>
-                    <p id="successRefText" style="color:var(--ink-secondary);margin-bottom:20px;"></p>
-                    <button type="button" class="btn btn-soft btn-sm" id="wizardResetBtn">Send another note</button>
+                    <h3 style="font-family:var(--font-display);font-size:1.55rem;margin-bottom:8px;">Message delivered.</h3>
+                    <p id="successRefText" style="color:var(--text-secondary);margin-bottom:20px;"></p>
+                    <button type="button" class="btn btn-outline btn-sm" id="wizardResetBtn">Send another</button>
                 </div>
             </div>
-        </div>
-    </div>
-</section>
-
-<!-- ===== Clinical Profile FAQ (Rich Search Visibility) ===== -->
-<section class="section" style="padding-top:24px;" aria-labelledby="faq-title">
-    <div class="container">
-        <div class="section-head centered reveal">
-            <h2 id="faq-title" style="font-size:2rem;">About Dr. Rajan Poudel — Quick Facts</h2>
-        </div>
-
-        <div class="faq-list reveal">
-            <details class="faq-item" open>
-                <summary>Who is Dr. Rajan Poudel? <i class="ri-arrow-down-s-line"></i></summary>
-                <p>Dr. Rajan Poudel (commonly searched as <strong>Rajan Poudel</strong> or <strong>Dr Rajan Poudel</strong>) is an MBBS medical scholar at Chitwan Medical College in Nepal focused on clinical medicine, preventive health, and oncology literature research.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Where is Dr. Rajan Poudel studying MBBS? <i class="ri-arrow-down-s-line"></i></summary>
-                <p>He is studying Bachelor of Medicine, Bachelor of Surgery (MBBS) at Chitwan Medical College (CMC) in Bharatpur, Chitwan, Bagmati Province, Nepal.</p>
-            </details>
-            <details class="faq-item">
-                <summary>What is the OncoCare portal? <i class="ri-arrow-down-s-line"></i></summary>
-                <p>OncoCare is Dr. Rajan Poudel’s public oncology study portal where he logs daily cancer research articles with very short, clear clinical notes and highlights the most effective treatments found so far in peer-reviewed studies.</p>
-            </details>
         </div>
     </div>
 </section>
