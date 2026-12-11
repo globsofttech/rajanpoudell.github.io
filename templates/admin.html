@@ -1,0 +1,1041 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Admin Dashboard | Dr. Rajan Poudel</title>
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #F3F6F7;
+            --surface: #FFFFFF;
+            --sidebar-bg: #0B192C;
+            --sidebar-hover: rgba(255, 255, 255, 0.08);
+            --sidebar-active: rgba(20, 160, 152, 0.22);
+            --ink: #0B192C;
+            --ink-soft: #475569;
+            --muted: #64748B;
+            --teal: #0D7377;
+            --teal-bright: #14A098;
+            --teal-soft: #E6F4F3;
+            --crimson: #C81E4B;
+            --crimson-soft: rgba(200, 30, 75, 0.1);
+            --border: rgba(11, 25, 44, 0.09);
+            --sidebar-w: 262px;
+            --radius: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ===== Collapsible Sidebar ===== */
+        .admin-sidebar {
+            width: var(--sidebar-w);
+            background: var(--sidebar-bg);
+            color: #E2E8F0;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            z-index: 40;
+            padding: 18px 14px;
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            overflow: hidden;
+        }
+
+        body.sidebar-compact .admin-sidebar {
+            width: 78px;
+        }
+
+        .sidebar-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 6px 6px 18px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .identity-block {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            min-width: 0;
+        }
+
+        .identity-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--teal), var(--teal-bright));
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .identity-text {
+            min-width: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .identity-text strong {
+            display: block;
+            font-size: 0.96rem;
+            color: #fff;
+            white-space: nowrap;
+        }
+
+        .admin-tap {
+            display: inline-block;
+            margin-top: 3px;
+            padding: 2px 9px;
+            border-radius: 999px;
+            background: rgba(20, 160, 152, 0.22);
+            color: #5EEAD4;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .sidebar-resize-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.05);
+            color: #CBD5E1;
+            display: grid;
+            place-items: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: 0.2s ease;
+        }
+
+        .sidebar-resize-btn:hover {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
+        }
+
+        body.sidebar-compact .identity-text,
+        body.sidebar-compact .nav-label {
+            display: none;
+        }
+
+        body.sidebar-compact .sidebar-top {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: 18px;
+            flex: 1;
+        }
+
+        .side-btn, .side-link {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 12px;
+            border-radius: 12px;
+            border: none;
+            background: transparent;
+            color: #CBD5E1;
+            font-family: inherit;
+            font-size: 0.92rem;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s ease;
+            white-space: nowrap;
+        }
+
+        .side-btn i, .side-link i {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            width: 22px;
+            text-align: center;
+        }
+
+        .side-btn:hover, .side-link:hover {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+
+        .side-btn.is-active {
+            background: var(--sidebar-active);
+            color: #99F6E4;
+            font-weight: 600;
+        }
+
+        body.sidebar-compact .side-btn,
+        body.sidebar-compact .side-link {
+            justify-content: center;
+            padding: 12px;
+        }
+
+        .sidebar-bottom {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 12px;
+        }
+
+        .logout-link {
+            color: #FDA4AF !important;
+        }
+
+        .logout-link:hover {
+            background: rgba(200, 30, 75, 0.2) !important;
+            color: #fff !important;
+        }
+
+        /* ===== Main Workspace ===== */
+        .admin-main {
+            flex: 1;
+            margin-left: var(--sidebar-w);
+            padding: 28px 32px;
+            transition: margin-left 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+            min-width: 0;
+        }
+
+        body.sidebar-compact .admin-main {
+            margin-left: 78px;
+        }
+
+        .topbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 26px;
+        }
+
+        .topbar h1 {
+            font-family: 'Instrument Serif', serif;
+            font-size: 2.1rem;
+            font-weight: 400;
+        }
+
+        .db-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+        }
+
+        .db-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10B981;
+        }
+
+        .db-dot.is-off { background: var(--crimson); }
+
+        .tab-panel { display: none; }
+        .tab-panel.is-active { display: block; }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 26px;
+        }
+
+        .stat-box {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 20px;
+        }
+
+        .stat-box small {
+            display: block;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--muted);
+            text-transform: uppercase;
+        }
+
+        .stat-box strong {
+            display: block;
+            font-size: 2rem;
+            margin-top: 6px;
+            color: var(--teal);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+            margin-bottom: 24px;
+        }
+
+        .panel-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px;
+            margin-bottom: 22px;
+        }
+
+        .panel-card h2 {
+            font-size: 1.15rem;
+            margin-bottom: 4px;
+        }
+
+        .panel-sub {
+            font-size: 0.86rem;
+            color: var(--muted);
+            margin-bottom: 18px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .fg { margin-bottom: 14px; }
+        .fg.full { grid-column: 1 / -1; }
+        .fg label {
+            display: block;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--ink-soft);
+            margin-bottom: 5px;
+        }
+        .fg input, .fg textarea, .fg select {
+            width: 100%;
+            padding: 10px 13px;
+            border-radius: 10px;
+            border: 1.5px solid var(--border);
+            font-family: inherit;
+            font-size: 0.9rem;
+            background: #FAFCFC;
+        }
+        .fg input:focus, .fg textarea:focus, .fg select:focus {
+            outline: none;
+            border-color: var(--teal);
+            background: #fff;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 10px 18px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-family: inherit;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+        .btn-primary { background: var(--teal); color: #fff; }
+        .btn-primary:hover { background: #0a5b5e; }
+        .btn-soft { background: var(--teal-soft); color: var(--teal); }
+        .btn-outline { background: #fff; border-color: var(--border); color: var(--ink); }
+        .btn-danger { background: var(--crimson-soft); color: var(--crimson); }
+        .btn-sm { padding: 7px 12px; font-size: 0.8rem; }
+
+        .item-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-row {
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 16px;
+            background: #FCFDFD;
+        }
+
+        .item-row-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            background: var(--teal-soft);
+            color: var(--teal);
+        }
+
+        .chip.unread { background: var(--crimson-soft); color: var(--crimson); }
+        .chip.primary-star { background: #FEF3C7; color: #92400E; }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 18px;
+            border-radius: 12px;
+            background: var(--ink);
+            color: #fff;
+            font-size: 0.88rem;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.25s ease;
+            z-index: 100;
+        }
+        .toast.is-shown { opacity: 1; }
+
+        @media (max-width: 960px) {
+            .stats-row, .grid-2, .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .admin-main { padding: 20px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Collapsible Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+        <div>
+            <div class="sidebar-top">
+                <div class="identity-block">
+                    <div class="identity-avatar">RP</div>
+                    <div class="identity-text">
+                        <strong>Dr. Rajan Poudel</strong>
+                        <span class="admin-tap">Admin</span>
+                    </div>
+                </div>
+                <button type="button" class="sidebar-resize-btn" id="sidebarResizeBtn" title="Toggle sidebar size" aria-label="Toggle sidebar size">
+                    <i class="ri-sidebar-fold-line" id="sidebarResizeIcon"></i>
+                </button>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Dashboard Navigation">
+                <button type="button" class="side-btn is-active" data-tab="overview">
+                    <i class="ri-dashboard-line"></i>
+                    <span class="nav-label">Overview</span>
+                </button>
+                <button type="button" class="side-btn" data-tab="oncocare">
+                    <i class="ri-microscope-line"></i>
+                    <span class="nav-label">OncoCare</span>
+                </button>
+                <button type="button" class="side-btn" data-tab="contacts">
+                    <i class="ri-mail-unread-line"></i>
+                    <span class="nav-label">Contact Responses</span>
+                </button>
+                <a href="{{ url_for('oncocare') }}" target="_blank" class="side-link">
+                    <i class="ri-external-link-line"></i>
+                    <span class="nav-label">OncoCare Portal</span>
+                </a>
+                <a href="{{ url_for('index') }}" target="_blank" class="side-link">
+                    <i class="ri-user-heart-line"></i>
+                    <span class="nav-label">Live Portfolio</span>
+                </a>
+            </nav>
+        </div>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('admin_logout') }}" class="side-link logout-link">
+                <i class="ri-logout-box-r-line"></i>
+                <span class="nav-label">Logout</span>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+        <div class="topbar">
+            <div>
+                <h1 id="pageTitle">Overview</h1>
+            </div>
+            <div class="db-pill">
+                <span class="db-dot {% if not db_connected %}is-off{% endif %}"></span>
+                <span>{% if db_connected %}MongoDB Atlas Connected{% else %}MongoDB Not Connected{% endif %}</span>
+            </div>
+        </div>
+
+        {% if not db_connected %}
+        <div class="panel-card" style="border-color:rgba(200,30,75,0.3);background:#FFF8F9;">
+            <h2 style="color:var(--crimson);">Database Setup Required</h2>
+            <p class="panel-sub" style="margin-bottom:0;color:var(--ink-soft);">
+                {{ db_error }} — Add <code>MONGODB_URI</code> to your <code>.env</code> or Vercel Environment Variables and reload.
+            </p>
+        </div>
+        {% endif %}
+
+        <!-- TAB 1: OVERVIEW -->
+        <section class="tab-panel is-active" id="tab-overview">
+            <div class="stats-row">
+                <div class="stat-box">
+                    <small>Unread Messages</small>
+                    <strong id="statUnread">0</strong>
+                </div>
+                <div class="stat-box">
+                    <small>Total Responses</small>
+                    <strong id="statContacts">0</strong>
+                </div>
+                <div class="stat-box">
+                    <small>OncoCare Articles</small>
+                    <strong id="statArticles">0</strong>
+                </div>
+                <div class="stat-box">
+                    <small>Effective Treatments</small>
+                    <strong id="statTreatments">0</strong>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="panel-card">
+                    <h2>Most Effective Treatment Spotlight</h2>
+                    <p class="panel-sub">Currently featured at the top of OncoCare.</p>
+                    <div id="overviewTreatment">Loading...</div>
+                </div>
+                <div class="panel-card">
+                    <h2>Recent Contact Responses</h2>
+                    <p class="panel-sub">Latest submissions from your 4-step contact form.</p>
+                    <div id="overviewContacts" class="item-list">Loading...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 2: ONCOCARE MANAGER -->
+        <section class="tab-panel" id="tab-oncocare">
+            <div class="grid-2">
+                <!-- Daily Cancer Article + Short Note -->
+                <div class="panel-card">
+                    <h2 id="articleFormTitle">Add Daily Cancer Article &amp; Short Note</h2>
+                    <p class="panel-sub">Log each oncology paper you read today with a crisp 1-3 line takeaway.</p>
+
+                    <form id="articleForm">
+                        <input type="hidden" id="editArticleId" value="">
+                        <div class="form-grid">
+                            <div class="fg full">
+                                <label for="artTitle">Article Title</label>
+                                <input type="text" id="artTitle" placeholder="e.g., Pembrolizumab + Chemo in Early Triple-Negative Breast Cancer" required>
+                            </div>
+                            <div class="fg">
+                                <label for="artType">Cancer Type / Category</label>
+                                <input type="text" id="artType" placeholder="e.g., Breast Cancer, Immunotherapy" required>
+                            </div>
+                            <div class="fg">
+                                <label for="artDate">Date Read</label>
+                                <input type="date" id="artDate" required>
+                            </div>
+                            <div class="fg">
+                                <label for="artSourceName">Journal / Source</label>
+                                <input type="text" id="artSourceName" placeholder="e.g., NEJM, Lancet Oncology">
+                            </div>
+                            <div class="fg">
+                                <label for="artSourceUrl">Article URL (optional)</label>
+                                <input type="url" id="artSourceUrl" placeholder="https://pubmed.ncbi.nlm.nih.gov/...">
+                            </div>
+                            <div class="fg full">
+                                <label for="artTreatmentHighlight">Key Treatment / Biomarker Highlight (optional)</label>
+                                <input type="text" id="artTreatmentHighlight" placeholder="e.g., PD-1 blockade (Pembrolizumab) improved event-free survival">
+                            </div>
+                            <div class="fg full">
+                                <label for="artShortNote">Very Short Clinical Note</label>
+                                <textarea id="artShortNote" rows="3" placeholder="Write a concise takeaway in 1-3 sentences..." required></textarea>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <button type="submit" class="btn btn-primary" id="saveArticleBtn">
+                                <i class="ri-add-circle-line"></i> Publish Article Note
+                            </button>
+                            <button type="button" class="btn btn-outline" id="cancelArticleEditBtn" style="display:none;">Cancel Edit</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Most Effective Treatment Found So Far -->
+                <div class="panel-card">
+                    <h2 id="treatmentFormTitle">Most Effective Treatment Found So Far</h2>
+                    <p class="panel-sub">Spotlight the strongest evidence-based cancer treatment you have reviewed.</p>
+
+                    <form id="treatmentForm">
+                        <input type="hidden" id="editTreatmentId" value="">
+                        <div class="form-grid">
+                            <div class="fg full">
+                                <label for="trName">Treatment Name</label>
+                                <input type="text" id="trName" placeholder="e.g., CAR-T Cell Therapy / Checkpoint Inhibitors" required>
+                            </div>
+                            <div class="fg">
+                                <label for="trTarget">Target Cancer / Indication</label>
+                                <input type="text" id="trTarget" placeholder="e.g., Relapsed B-cell ALL / NSCLC" required>
+                            </div>
+                            <div class="fg">
+                                <label for="trSource">Evidence Source</label>
+                                <input type="text" id="trSource" placeholder="e.g., Phase III Trial / NEJM 2026">
+                            </div>
+                            <div class="fg full">
+                                <label for="trUrl">Reference Link (optional)</label>
+                                <input type="url" id="trUrl" placeholder="https://...">
+                            </div>
+                            <div class="fg full">
+                                <label for="trMechanism">Mechanism (short)</label>
+                                <input type="text" id="trMechanism" placeholder="e.g., Engineered T-cells targeting CD19 tumor antigen">
+                            </div>
+                            <div class="fg full">
+                                <label for="trEfficacy">Why It Is Most Effective (Efficacy Summary)</label>
+                                <textarea id="trEfficacy" rows="3" placeholder="Summarize remission/survival advantage..." required></textarea>
+                            </div>
+                            <div class="fg full" style="display:flex;align-items:center;gap:8px;">
+                                <input type="checkbox" id="trPrimary" checked style="width:auto;">
+                                <label for="trPrimary" style="margin:0;">Pin as #1 Primary Treatment Spotlight on OncoCare &amp; Home</label>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                            <button type="submit" class="btn btn-primary" id="saveTreatmentBtn">
+                                <i class="ri-award-line"></i> Save Treatment Finding
+                            </button>
+                            <button type="button" class="btn btn-outline" id="cancelTreatmentEditBtn" style="display:none;">Cancel Edit</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Saved Lists -->
+            <div class="grid-2">
+                <div class="panel-card">
+                    <h2>Published Daily Articles &amp; Notes</h2>
+                    <p class="panel-sub">Displayed live on /oncocare.</p>
+                    <div id="articlesList" class="item-list">Loading...</div>
+                </div>
+
+                <div class="panel-card">
+                    <h2>Effective Treatments Log</h2>
+                    <p class="panel-sub">Spotlighted in the Most Effective Treatment section.</p>
+                    <div id="treatmentsList" class="item-list">Loading...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB 3: CONTACT RESPONSES -->
+        <section class="tab-panel" id="tab-contacts">
+            <div class="panel-card">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+                    <div>
+                        <h2>Contact Form Responses</h2>
+                        <p class="panel-sub" style="margin:0;">Messages submitted via the 4-step portfolio form and OncoCare inquiry desk.</p>
+                    </div>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;" id="contactStatusFilter">
+                        <button type="button" class="btn btn-soft btn-sm" data-status="">All</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-status="unread">Unread</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-status="read">Read</button>
+                        <button type="button" class="btn btn-outline btn-sm" data-status="replied">Replied</button>
+                    </div>
+                </div>
+
+                <div id="contactsList" class="item-list">Loading...</div>
+            </div>
+        </section>
+    </main>
+
+    <div class="toast" id="adminToast"></div>
+
+    <script>
+    (function() {
+        const toastEl = document.getElementById('adminToast');
+        function showToast(msg) {
+            toastEl.textContent = msg;
+            toastEl.classList.add('is-shown');
+            setTimeout(() => toastEl.classList.remove('is-shown'), 2800);
+        }
+
+        function esc(str) {
+            return String(str || '').replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // Default today's date on article form
+        const artDateInput = document.getElementById('artDate');
+        if (artDateInput && !artDateInput.value) {
+            artDateInput.value = new Date().toISOString().slice(0, 10);
+        }
+
+        // Sidebar collapse / expand
+        const resizeBtn = document.getElementById('sidebarResizeBtn');
+        const resizeIcon = document.getElementById('sidebarResizeIcon');
+        const savedCompact = localStorage.getItem('admin_sidebar_compact') === '1';
+        if (savedCompact) {
+            document.body.classList.add('sidebar-compact');
+            resizeIcon.className = 'ri-sidebar-unfold-line';
+        }
+        resizeBtn.addEventListener('click', () => {
+            const compact = document.body.classList.toggle('sidebar-compact');
+            resizeIcon.className = compact ? 'ri-sidebar-unfold-line' : 'ri-sidebar-fold-line';
+            localStorage.setItem('admin_sidebar_compact', compact ? '1' : '0');
+        });
+
+        // Tab Switching
+        const pageTitles = { overview: 'Overview', oncocare: 'OncoCare Literature & Treatments', contacts: 'Contact Form Responses' };
+        document.querySelectorAll('.side-btn[data-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const tab = btn.dataset.tab;
+                document.querySelectorAll('.side-btn[data-tab]').forEach(b => b.classList.remove('is-active'));
+                btn.classList.add('is-active');
+                document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('is-active'));
+                document.getElementById('tab-' + tab).classList.add('is-active');
+                document.getElementById('pageTitle').textContent = pageTitles[tab] || 'Dashboard';
+            });
+        });
+
+        async function api(url, opts = {}) {
+            const res = await fetch(url, {
+                headers: { 'Content-Type': 'application/json' },
+                ...opts
+            });
+            const data = await res.json();
+            if (!res.ok || !data.ok) {
+                throw new Error(data.error || 'Request failed');
+            }
+            return data;
+        }
+
+        // Load Overview
+        async function loadOverview() {
+            try {
+                const data = await api('/api/admin/overview');
+                document.getElementById('statUnread').textContent = data.stats.unread_contacts;
+                document.getElementById('statContacts').textContent = data.stats.total_contacts;
+                document.getElementById('statArticles').textContent = data.stats.total_articles;
+                document.getElementById('statTreatments').textContent = data.stats.total_treatments;
+
+                const trBox = document.getElementById('overviewTreatment');
+                if (data.primary_treatment) {
+                    const t = data.primary_treatment;
+                    trBox.innerHTML = `
+                        <div class="item-row">
+                            <span class="chip primary-star">Primary Spotlight</span>
+                            <h3 style="margin:8px 0 4px;">${esc(t.treatment_name)}</h3>
+                            <p style="font-size:0.88rem;color:var(--ink-soft);">${esc(t.efficacy_summary)}</p>
+                            <small style="color:var(--muted);">Target: ${esc(t.target_cancer)}</small>
+                        </div>`;
+                } else {
+                    trBox.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">No primary treatment set yet. Add one in the OncoCare tab.</p>';
+                }
+
+                const cBox = document.getElementById('overviewContacts');
+                if (data.recent_contacts.length) {
+                    cBox.innerHTML = data.recent_contacts.map(c => `
+                        <div class="item-row">
+                            <div class="item-row-top">
+                                <strong>${esc(c.name)}</strong>
+                                <span class="chip ${c.status === 'unread' ? 'unread' : ''}">${esc(c.status)}</span>
+                            </div>
+                            <p style="font-size:0.86rem;color:var(--ink-soft);margin-top:6px;">${esc(c.message)}</p>
+                        </div>`).join('');
+                } else {
+                    cBox.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">No contact messages yet.</p>';
+                }
+            } catch (err) {
+                // Handled by DB banner if disconnected
+            }
+        }
+
+        // Load Articles
+        let cachedArticles = [];
+        async function loadArticles() {
+            try {
+                const data = await api('/api/admin/oncocare/articles');
+                cachedArticles = data.articles;
+                const box = document.getElementById('articlesList');
+                if (!cachedArticles.length) {
+                    box.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">No cancer article notes added yet.</p>';
+                    return;
+                }
+                box.innerHTML = cachedArticles.map(a => `
+                    <div class="item-row">
+                        <div class="item-row-top">
+                            <div>
+                                <span class="chip">${esc(a.cancer_type)}</span>
+                                <span style="font-size:0.78rem;color:var(--muted);margin-left:6px;">${esc(a.read_date)}</span>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="btn btn-soft btn-sm" onclick="editArticle('${a.id}')">Edit</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteArticle('${a.id}')">Delete</button>
+                            </div>
+                        </div>
+                        <h4 style="margin:8px 0 4px;">${esc(a.title)}</h4>
+                        <p style="font-size:0.88rem;color:var(--ink-soft);">${esc(a.short_note)}</p>
+                        ${a.treatment_highlight ? `<div style="margin-top:6px;font-size:0.8rem;color:var(--teal);"><strong>Focus:</strong> ${esc(a.treatment_highlight)}</div>` : ''}
+                    </div>`).join('');
+            } catch (e) {}
+        }
+
+        window.editArticle = function(id) {
+            const a = cachedArticles.find(x => x.id === id);
+            if (!a) return;
+            document.getElementById('editArticleId').value = a.id;
+            document.getElementById('artTitle').value = a.title;
+            document.getElementById('artType').value = a.cancer_type;
+            document.getElementById('artDate').value = a.read_date;
+            document.getElementById('artSourceName').value = a.source_name || '';
+            document.getElementById('artSourceUrl').value = a.source_url || '';
+            document.getElementById('artTreatmentHighlight').value = a.treatment_highlight || '';
+            document.getElementById('artShortNote').value = a.short_note;
+            document.getElementById('articleFormTitle').textContent = 'Edit Daily Cancer Note';
+            document.getElementById('saveArticleBtn').innerHTML = '<i class="ri-save-line"></i> Update Note';
+            document.getElementById('cancelArticleEditBtn').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        document.getElementById('cancelArticleEditBtn').addEventListener('click', () => {
+            document.getElementById('articleForm').reset();
+            document.getElementById('editArticleId').value = '';
+            artDateInput.value = new Date().toISOString().slice(0, 10);
+            document.getElementById('articleFormTitle').textContent = 'Add Daily Cancer Article & Short Note';
+            document.getElementById('saveArticleBtn').innerHTML = '<i class="ri-add-circle-line"></i> Publish Article Note';
+            document.getElementById('cancelArticleEditBtn').style.display = 'none';
+        });
+
+        window.deleteArticle = async function(id) {
+            if (!confirm('Delete this OncoCare article note?')) return;
+            try {
+                await api('/api/admin/oncocare/articles/' + id, { method: 'DELETE' });
+                showToast('Article note deleted.');
+                loadArticles();
+                loadOverview();
+            } catch (e) { showToast(e.message); }
+        };
+
+        document.getElementById('articleForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editArticleId').value;
+            const payload = {
+                title: document.getElementById('artTitle').value,
+                cancer_type: document.getElementById('artType').value,
+                read_date: document.getElementById('artDate').value,
+                source_name: document.getElementById('artSourceName').value,
+                source_url: document.getElementById('artSourceUrl').value,
+                treatment_highlight: document.getElementById('artTreatmentHighlight').value,
+                short_note: document.getElementById('artShortNote').value,
+            };
+            try {
+                if (editId) {
+                    await api('/api/admin/oncocare/articles/' + editId, { method: 'PUT', body: JSON.stringify(payload) });
+                    showToast('Article note updated!');
+                    document.getElementById('cancelArticleEditBtn').click();
+                } else {
+                    await api('/api/admin/oncocare/articles', { method: 'POST', body: JSON.stringify(payload) });
+                    showToast('Article note published to OncoCare!');
+                    document.getElementById('articleForm').reset();
+                    artDateInput.value = new Date().toISOString().slice(0, 10);
+                }
+                loadArticles();
+                loadOverview();
+            } catch (err) { showToast(err.message); }
+        });
+
+        // Load Treatments
+        let cachedTreatments = [];
+        async function loadTreatments() {
+            try {
+                const data = await api('/api/admin/oncocare/treatments');
+                cachedTreatments = data.treatments;
+                const box = document.getElementById('treatmentsList');
+                if (!cachedTreatments.length) {
+                    box.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">No effective treatments logged yet.</p>';
+                    return;
+                }
+                box.innerHTML = cachedTreatments.map(t => `
+                    <div class="item-row">
+                        <div class="item-row-top">
+                            <div>
+                                ${t.is_primary ? '<span class="chip primary-star">★ Primary Spotlight</span>' : ''}
+                                <span class="chip">${esc(t.target_cancer)}</span>
+                            </div>
+                            <div style="display:flex;gap:6px;">
+                                <button type="button" class="btn btn-soft btn-sm" onclick="editTreatment('${t.id}')">Edit</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteTreatment('${t.id}')">Delete</button>
+                            </div>
+                        </div>
+                        <h4 style="margin:8px 0 4px;">${esc(t.treatment_name)}</h4>
+                        <p style="font-size:0.88rem;color:var(--ink-soft);">${esc(t.efficacy_summary)}</p>
+                    </div>`).join('');
+            } catch (e) {}
+        }
+
+        window.editTreatment = function(id) {
+            const t = cachedTreatments.find(x => x.id === id);
+            if (!t) return;
+            document.getElementById('editTreatmentId').value = t.id;
+            document.getElementById('trName').value = t.treatment_name;
+            document.getElementById('trTarget').value = t.target_cancer;
+            document.getElementById('trSource').value = t.evidence_source || '';
+            document.getElementById('trUrl').value = t.source_url || '';
+            document.getElementById('trMechanism').value = t.mechanism || '';
+            document.getElementById('trEfficacy').value = t.efficacy_summary;
+            document.getElementById('trPrimary').checked = Boolean(t.is_primary);
+            document.getElementById('treatmentFormTitle').textContent = 'Edit Treatment Finding';
+            document.getElementById('saveTreatmentBtn').innerHTML = '<i class="ri-save-line"></i> Update Treatment';
+            document.getElementById('cancelTreatmentEditBtn').style.display = 'inline-flex';
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        document.getElementById('cancelTreatmentEditBtn').addEventListener('click', () => {
+            document.getElementById('treatmentForm').reset();
+            document.getElementById('editTreatmentId').value = '';
+            document.getElementById('treatmentFormTitle').textContent = 'Most Effective Treatment Found So Far';
+            document.getElementById('saveTreatmentBtn').innerHTML = '<i class="ri-award-line"></i> Save Treatment Finding';
+            document.getElementById('cancelTreatmentEditBtn').style.display = 'none';
+        });
+
+        window.deleteTreatment = async function(id) {
+            if (!confirm('Delete this treatment entry?')) return;
+            try {
+                await api('/api/admin/oncocare/treatments/' + id, { method: 'DELETE' });
+                showToast('Treatment deleted.');
+                loadTreatments();
+                loadOverview();
+            } catch (e) { showToast(e.message); }
+        };
+
+        document.getElementById('treatmentForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editTreatmentId').value;
+            const payload = {
+                treatment_name: document.getElementById('trName').value,
+                target_cancer: document.getElementById('trTarget').value,
+                evidence_source: document.getElementById('trSource').value,
+                source_url: document.getElementById('trUrl').value,
+                mechanism: document.getElementById('trMechanism').value,
+                efficacy_summary: document.getElementById('trEfficacy').value,
+                is_primary: document.getElementById('trPrimary').checked,
+            };
+            try {
+                if (editId) {
+                    await api('/api/admin/oncocare/treatments/' + editId, { method: 'PUT', body: JSON.stringify(payload) });
+                    showToast('Treatment updated!');
+                    document.getElementById('cancelTreatmentEditBtn').click();
+                } else {
+                    await api('/api/admin/oncocare/treatments', { method: 'POST', body: JSON.stringify(payload) });
+                    showToast('Effective treatment saved!');
+                    document.getElementById('treatmentForm').reset();
+                    document.getElementById('trPrimary').checked = true;
+                }
+                loadTreatments();
+                loadOverview();
+            } catch (err) { showToast(err.message); }
+        });
+
+        // Load Contacts
+        let activeContactStatus = '';
+        async function loadContacts() {
+            try {
+                const qs = activeContactStatus ? ('?status=' + encodeURIComponent(activeContactStatus)) : '';
+                const data = await api('/api/admin/contacts' + qs);
+                const box = document.getElementById('contactsList');
+                if (!data.contacts.length) {
+                    box.innerHTML = '<p style="color:var(--muted);font-size:0.9rem;">No messages matching this filter.</p>';
+                    return;
+                }
+                box.innerHTML = data.contacts.map(c => `
+                    <div class="item-row">
+                        <div class="item-row-top">
+                            <div>
+                                <strong>${esc(c.name)}</strong>
+                                <span style="font-size:0.84rem;color:var(--muted);margin-left:8px;">${esc(c.email)}</span>
+                                <div style="margin-top:5px;display:flex;gap:6px;flex-wrap:wrap;">
+                                    <span class="chip">${esc(c.topic)}</span>
+                                    <span class="chip ${c.status === 'unread' ? 'unread' : ''}">${esc(c.status)}</span>
+                                    ${c.article_ref ? `<span class="chip" style="background:#EEF2FF;color:#3730A3;">Ref: ${esc(c.article_ref)}</span>` : ''}
+                                </div>
+                            </div>
+                            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                <a class="btn btn-soft btn-sm" href="mailto:${esc(c.email)}?subject=${encodeURIComponent('Re: ' + (c.topic || 'Your message to Dr. Rajan Poudel'))}">
+                                    <i class="ri-mail-send-line"></i> Email Reply
+                                </a>
+                                <button type="button" class="btn btn-outline btn-sm" onclick="markContact('${c.id}', 'read')">Mark Read</button>
+                                <button type="button" class="btn btn-danger btn-sm" onclick="deleteContact('${c.id}')">Delete</button>
+                            </div>
+                        </div>
+                        <p style="margin-top:10px;font-size:0.92rem;white-space:pre-wrap;">${esc(c.message)}</p>
+                        <div style="margin-top:12px;display:flex;gap:8px;align-items:center;">
+                            <input type="text" id="reply-${c.id}" value="${esc(c.admin_reply || '')}" placeholder="Add personal response note / status log..." style="flex:1;padding:8px 12px;border-radius:8px;border:1px solid var(--border);font-size:0.85rem;">
+                            <button type="button" class="btn btn-primary btn-sm" onclick="saveReplyNote('${c.id}')">Save Note</button>
+                        </div>
+                    </div>`).join('');
+            } catch (e) {}
+        }
+
+        document.querySelectorAll('#contactStatusFilter button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('#contactStatusFilter button').forEach(b => {
+                    b.className = 'btn btn-outline btn-sm';
+                });
+                btn.className = 'btn btn-soft btn-sm';
+                activeContactStatus = btn.dataset.status;
+                loadContacts();
+            });
+        });
+
+        window.markContact = async function(id, status) {
+            try {
+                await api('/api/admin/contacts/' + id, { method: 'PATCH', body: JSON.stringify({ status }) });
+                showToast('Marked as ' + status);
+                loadContacts();
+                loadOverview();
+            } catch (e) { showToast(e.message); }
+        };
+
+        window.saveReplyNote = async function(id) {
+            const val = document.getElementById('reply-' + id).value;
+            try {
+                await api('/api/admin/contacts/' + id, { method: 'PATCH', body: JSON.stringify({ admin_reply: val, status: 'replied' }) });
+                showToast('Response note saved.');
+                loadContacts();
+                loadOverview();
+            } catch (e) { showToast(e.message); }
+        };
+
+        window.deleteContact = async function(id) {
+            if (!confirm('Delete this contact response?')) return;
+            try {
+                await api('/api/admin/contacts/' + id, { method: 'DELETE' });
+                showToast('Contact deleted.');
+                loadContacts();
+                loadOverview();
+            } catch (e) { showToast(e.message); }
+        };
+
+        // Initial Data Load
+        loadOverview();
+        loadArticles();
+        loadTreatments();
+        loadContacts();
+    })();
+    </script>
+</body>
+</html>
