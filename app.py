@@ -177,8 +177,10 @@ def index():
 
 @app.route("/dr-rajan-poudel")
 @app.route("/dr-rajan-poudel/")
+@app.route("/rajan-poudel")
+@app.route("/rajan-poudel/")
 def dr_rajan_poudel_redirect():
-    """Canonical redirect so alternate branded URL resolves cleanly to home."""
+    """Canonical redirect so alternate branded URLs resolve cleanly to home."""
     return redirect(url_for("index"), code=301)
 
 
@@ -262,8 +264,8 @@ def sitemap_xml():
     <priority>1.0</priority>
     <image:image>
       <image:loc>{SITE_URL}/static/img/rajan.jpg</image:loc>
-      <image:title>Dr. Rajan Poudel - MBBS Scholar at Chitwan Medical College, Nepal</image:title>
-      <image:caption>Dr. Rajan Poudel (Rajan Poudel), MBBS scholar and medical researcher in Nepal</image:caption>
+      <image:title>Dr. Rajan Poudel, MBBS Student at Chitwan Medical College, Nepal</image:title>
+      <image:caption>Dr. Rajan Poudel (Rajan Poudel), MBBS student in Nepal</image:caption>
     </image:image>
   </url>
   <url>
@@ -287,11 +289,11 @@ def webmanifest():
     manifest = {
         "name": "Dr. Rajan Poudel | MBBS & OncoCare Portfolio",
         "short_name": "Dr. Rajan Poudel",
-        "description": "Personal medical portfolio and OncoCare oncology reading portal of Dr. Rajan Poudel (MBBS Scholar, Nepal).",
+        "description": "Personal portfolio and OncoCare oncology portal of Dr. Rajan Poudel, MBBS student in Nepal.",
         "start_url": "/",
         "display": "standalone",
-        "background_color": "#F7F9FA",
-        "theme_color": "#0D7377",
+        "background_color": "#0b0b0f",
+        "theme_color": "#d7ff3f",
         "icons": [
             {
                 "src": "/static/img/favicon.png",
@@ -566,8 +568,8 @@ def admin_create_article():
 
     if len(title) < 3 or len(title) > 250:
         return jsonify({"ok": False, "error": "Article title is required (3-250 chars)."}), 400
-    if len(short_note) < 3 or len(short_note) > 1000:
-        return jsonify({"ok": False, "error": "Short clinical note is required (3-1000 chars)."}), 400
+    if len(short_note) > 1000:
+        return jsonify({"ok": False, "error": "Note must be under 1000 characters."}), 400
 
     doc = {
         "title": title,
@@ -599,8 +601,8 @@ def admin_update_article(article_id):
     data = request.get_json(silent=True) or {}
     title = (data.get("title") or "").strip()
     short_note = (data.get("short_note") or "").strip()
-    if len(title) < 3 or len(short_note) < 3:
-        return jsonify({"ok": False, "error": "Title and short note are required."}), 400
+    if len(title) < 3:
+        return jsonify({"ok": False, "error": "Article title is required."}), 400
 
     updates = {
         "title": title[:250],

@@ -3,14 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Dr. Rajan Poudel (Rajan Poudel) | MBBS Scholar &amp; Oncology Researcher — Nepal{% endblock %}</title>
-    <meta name="description" content="{% block meta_description %}Official portfolio of Dr. Rajan Poudel (Rajan Poudel), MBBS scholar at Chitwan Medical College in Nepal. Exploring clinical medicine, patient care, and daily oncology research via OncoCare.{% endblock %}">
-    <meta name="keywords" content="{% block meta_keywords %}Dr Rajan Poudel, Dr. Rajan Poudel, dr rajan poudel, Rajan Poudel, rajan poudel, Dr Rajan Poudel Nepal, Rajan Poudel MBBS, Chitwan Medical College, OncoCare, cancer research notes Nepal, medical student Nepal{% endblock %}">
+    <title>{% block title %}Dr. Rajan Poudel | Rajan Poudel | MBBS Student &amp; Healthcare in Nepal{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Official website of Dr. Rajan Poudel (Rajan Poudel), MBBS student at Chitwan Medical College in Nepal. Focused on medicine, OncoCare oncology research, and healthcare innovation.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}rajan poudel, Rajan Poudel, Dr. Rajan Poudel, Dr Rajan Poudel, dr rajan poudel, Rajan Poudel Nepal, Dr Rajan Poudel Nepal, Rajan Poudel MBBS, Chitwan Medical College, OncoCare, healthcare technology Nepal, medical student Nepal{% endblock %}">
     <meta name="author" content="Dr. Rajan Poudel">
     <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
     <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1">
-    <meta name="theme-color" content="#0D7377">
+    <meta name="theme-color" content="#0b0b0f">
+    <meta name="color-scheme" content="dark">
     <meta name="application-name" content="Dr. Rajan Poudel">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <meta name="format-detection" content="telephone=yes">
     <meta name="google-site-verification" content="-haRj_qkNi4Kbf9fz7mUaM3ygDuWpR7JEgmuVOOQ0Uc">
     <meta name="geo.region" content="NP-P3">
     <meta name="geo.placename" content="Chitwan, Nepal">
@@ -22,93 +25,98 @@
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/favicon.png') }}">
     <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/favicon.png') }}">
+    <link rel="preload" as="image" href="{{ url_for('static', filename='img/rajan.jpg') }}" fetchpriority="high">
 
     <!-- Open Graph -->
     <meta property="og:type" content="profile">
     <meta property="profile:first_name" content="Rajan">
     <meta property="profile:last_name" content="Poudel">
-    <meta property="og:title" content="{% block og_title %}Dr. Rajan Poudel (Rajan Poudel) | MBBS Scholar &amp; Oncology Researcher{% endblock %}">
-    <meta property="og:description" content="{% block og_description %}Dr. Rajan Poudel (Rajan Poudel) — MBBS Scholar at Chitwan Medical College, Nepal. Medicine, patient care, and daily cancer literature notes on OncoCare.{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Dr. Rajan Poudel | Rajan Poudel | MBBS Student in Nepal{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Dr. Rajan Poudel (Rajan Poudel), MBBS student at Chitwan Medical College in Nepal focusing on medicine, health, and OncoCare cancer research.{% endblock %}">
     <meta property="og:image" content="{{ site_url }}/static/img/rajan.jpg">
-    <meta property="og:image:alt" content="Dr. Rajan Poudel — MBBS Scholar at Chitwan Medical College, Nepal">
+    <meta property="og:image:alt" content="Dr. Rajan Poudel, MBBS student in Nepal">
+    <meta property="og:image:type" content="image/jpeg">
     <meta property="og:url" content="{% block og_url %}{{ site_url }}/{% endblock %}">
-    <meta property="og:site_name" content="Dr. Rajan Poudel">
+    <meta property="og:site_name" content="Dr. Rajan Poudel Portfolio">
     <meta property="og:locale" content="en_US">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{% block twitter_title %}Dr. Rajan Poudel (Rajan Poudel) | MBBS &amp; OncoCare{% endblock %}">
-    <meta name="twitter:description" content="{% block twitter_description %}Official medical portfolio &amp; OncoCare cancer research log of Dr. Rajan Poudel in Nepal.{% endblock %}">
+    <meta name="twitter:title" content="{% block twitter_title %}Dr. Rajan Poudel | MBBS Student &amp; OncoCare Nepal{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Dr. Rajan Poudel (Rajan Poudel), MBBS student at Chitwan Medical College focusing on medicine, health, and cancer research.{% endblock %}">
     <meta name="twitter:image" content="{{ site_url }}/static/img/rajan.jpg">
-    <meta name="twitter:image:alt" content="Dr. Rajan Poudel — MBBS Scholar in Nepal">
+    <meta name="twitter:image:alt" content="Dr. Rajan Poudel, MBBS student in Nepal">
+    <meta name="twitter:creator" content="@rajanpoudel">
+    <meta name="twitter:site" content="@rajanpoudel">
 
     {% block structured_data %}{% endblock %}
 
-    <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/4.2.0/remixicon.min.css" rel="stylesheet">
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/original.css') }}">
     {% block extra_head %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
-    <!-- MBBS Medical Preloader -->
+<body>
+    <!-- MBBS Loading Logo -->
     <div id="mbbs-preloader" class="mbbs-preloader" aria-hidden="true">
         <div class="preloader-inner">
             <div class="preloader-crest">
-                <svg viewBox="0 0 84 84" class="crest-svg" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="42" cy="42" r="38" stroke="rgba(13,115,119,0.18)" stroke-width="2"/>
-                    <circle cx="42" cy="42" r="38" stroke="#0D7377" stroke-width="2.2" stroke-linecap="round" class="crest-ring"/>
-                    <!-- Medical Cross + Pulse -->
-                    <path d="M42 22V62M22 42H62" stroke="rgba(13,115,119,0.16)" stroke-width="6" stroke-linecap="round"/>
-                    <path d="M14 42H28L33 29L39 54L45 35L49 45L54 42H70" stroke="#C81E4B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="crest-ekg"/>
+                <svg viewBox="0 0 84 84" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="42" cy="42" r="38" stroke="rgba(215,255,63,0.18)" stroke-width="2"/>
+                    <circle cx="42" cy="42" r="38" stroke="#d7ff3f" stroke-width="2.2" stroke-linecap="round" class="crest-ring"/>
+                    <path d="M14 42H28L33 29L39 54L45 35L49 45L54 42H70" stroke="#d7ff3f" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="crest-ekg"/>
                 </svg>
             </div>
-            <div class="preloader-brand">
+            <div>
                 <span class="preloader-title">Dr. Rajan Poudel</span>
-                <span class="preloader-sub">MBBS &bull; CLINICAL PORTFOLIO</span>
+                <span class="preloader-sub">MEDICINE &amp; HEALTH &bull;Tech</span>
             </div>
         </div>
     </div>
     <noscript><style>.mbbs-preloader{display:none!important;}</style></noscript>
 
+    <!-- Cursor Glow -->
+    <div class="cursor-glow" id="cursorGlow" aria-hidden="true">
+        <span class="cursor-pulse"></span>
+        <svg class="cursor-ekg" viewBox="0 0 58 18" preserveAspectRatio="none">
+            <path d="M0 10 H14 L19 10 L22 3 L26 16 L30 7 L34 12 L38 10 H58"></path>
+        </svg>
+    </div>
+
+    <!-- Grid Background & Particle Canvas -->
+    <div class="grid-bg" aria-hidden="true"></div>
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+
     <!-- Navigation -->
-    <header class="site-header" id="siteHeader">
-        <nav class="nav-shell" aria-label="Primary Navigation">
-            <a href="{{ url_for('index') }}" class="brand-mark" aria-label="Dr. Rajan Poudel Home">
-                <span class="brand-emblem">
-                    <i class="ri-heart-pulse-line"></i>
-                </span>
-                <span class="brand-text">
-                    <strong>Dr. Rajan Poudel</strong>
-                    <small>MBBS &bull; Nepal</small>
-                </span>
-            </a>
-
-            <ul class="nav-menu" id="navMenu">
-                <li><a href="{{ url_for('index') }}#home" class="{% if request.endpoint == 'index' %}is-active{% endif %}">Home</a></li>
-                <li><a href="{{ url_for('index') }}#journey">MBBS Journey</a></li>
-                <li><a href="{{ url_for('index') }}#pillars">Clinical Focus</a></li>
-                <li><a href="{{ url_for('oncocare') }}" class="nav-oncocare {% if request.endpoint == 'oncocare' %}is-active{% endif %}">
-                    <span class="live-dot"></span> OncoCare
-                </a></li>
-                <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
-            </ul>
-
-            <div class="nav-actions">
-                <a href="{{ url_for('oncocare') }}" class="btn btn-soft btn-sm hide-mobile">
-                    <i class="ri-microscope-line"></i> OncoCare Portal
+    <header>
+        <nav class="navbar" id="navbar" role="navigation" aria-label="Main Navigation">
+            <div class="nav-container">
+                <a href="{{ url_for('index') }}" class="nav-logo" aria-label="Dr. Rajan Poudel Home">
+                    <div class="logo-icon">R</div>
+                    Rajan<span style="color:var(--accent)">.</span>
                 </a>
-                <a href="{{ url_for('index') }}#contact" class="btn btn-primary btn-sm">
-                    Message
-                </a>
-                <button class="nav-burger" id="navBurger" type="button" aria-label="Toggle Menu" aria-expanded="false">
-                    <span></span><span></span><span></span>
-                </button>
+                <ul class="nav-links" id="navLinks">
+                    <li><a href="{{ url_for('index') }}#hero" class="{% if request.endpoint == 'index' %}active{% endif %}">Home</a></li>
+                    <li><a href="{{ url_for('index') }}#about">About</a></li>
+                    <li><a href="{{ url_for('index') }}#skills">Skills</a></li>
+                    <li><a href="{{ url_for('oncocare') }}" class="nav-oncocare {% if request.endpoint == 'oncocare' %}active{% endif %}">
+                        <span class="live-dot"></span> OncoCare
+                    </a></li>
+                    <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
+                    <li><a href="{{ url_for('index') }}#contact" class="nav-cta">Let's Talk</a></li>
+                </ul>
+                <div class="nav-toggle" id="navToggle" aria-label="Toggle Navigation" role="button" tabindex="0">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
             </div>
         </nav>
+        <div class="nav-overlay" id="navOverlay"></div>
     </header>
 
     <main>
@@ -116,58 +124,62 @@
     </main>
 
     <!-- Footer -->
-    <footer class="site-footer" role="contentinfo">
-        <div class="container">
-            <div class="footer-top">
-                <div class="footer-bio">
-                    <a href="{{ url_for('index') }}" class="brand-mark">
-                        <span class="brand-emblem"><i class="ri-heart-pulse-line"></i></span>
-                        <span class="brand-text">
-                            <strong>Dr. Rajan Poudel</strong>
-                            <small>MBBS Scholar &bull; Chitwan Medical College</small>
-                        </span>
+    <footer class="footer" role="contentinfo">
+        <div class="footer-specimen reveal">
+            <div class="footer-specimen-copy">
+                <h2>Stay<br><span>curious.</span></h2>
+                <p>One mind. Medicine and health. Always learning.<br>End of transmission / beginning of the next idea.</p>
+            </div>
+            <div class="footer-specimen-image" aria-hidden="true">
+                <img src="{{ url_for('static', filename='img/rajan.jpg') }}" alt="">
+            </div>
+            <div class="footer-orbit" aria-hidden="true"><i class="footer-orbit-dot"></i></div>
+        </div>
+        <div class="footer-content">
+            <div class="footer-brand">
+                <a href="{{ url_for('index') }}" class="nav-logo" aria-label="Dr. Rajan Poudel Home">
+                    <div class="logo-icon">R</div>
+                    Rajan<span style="color:var(--accent)">.</span>
+                </a>
+                <p>MBBS student at CMCTH in Nepal focused on clinical medicine, oncology reading on OncoCare, and practical healthcare.</p>
+            </div>
+
+            <div class="footer-links">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="{{ url_for('index') }}#hero">Home</a></li>
+                    <li><a href="{{ url_for('index') }}#about">About</a></li>
+                    <li><a href="{{ url_for('index') }}#skills">Skills</a></li>
+                    <li><a href="{{ url_for('oncocare') }}">OncoCare</a></li>
+                    <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
+                    <li><a href="{{ url_for('admin_login') }}">Admin</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-connect">
+                <h4>Connect</h4>
+                <p>Open for clinical, academic, and health conversations.</p>
+                <div class="social-links">
+                    <a href="https://linktr.ee/rajanpoudel" class="social-link" target="_blank" rel="noopener noreferrer" aria-label="Linktree">
+                        <i class="ri-links-line"></i>
                     </a>
-                    <p>Dedicated to evidence-based medicine, compassionate patient care, and daily oncology literature synthesis through OncoCare.</p>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Explore</h4>
-                    <ul>
-                        <li><a href="{{ url_for('index') }}#home">Home</a></li>
-                        <li><a href="{{ url_for('index') }}#journey">MBBS Journey</a></li>
-                        <li><a href="{{ url_for('index') }}#pillars">Clinical Pillars</a></li>
-                        <li><a href="{{ url_for('oncocare') }}">OncoCare Portal</a></li>
-                        <li><a href="{{ url_for('index') }}#contact">Contact</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-col">
-                    <h4>Connect &amp; Records</h4>
-                    <ul>
-                        <li><a href="mailto:info@rajan-poudel.com.np"><i class="ri-mail-line"></i> info@rajan-poudel.com.np</a></li>
-                        <li><a href="tel:+9779802922270"><i class="ri-phone-line"></i> +977 9802922270</a></li>
-                        <li><a href="{{ url_for('static', filename='Rajan-Poudel-cv.pdf') }}" download><i class="ri-file-text-line"></i> Curriculum Vitae (PDF)</a></li>
-                        <li><a href="https://linktr.ee/rajanpoudel" target="_blank" rel="noopener noreferrer"><i class="ri-links-line"></i> Linktree</a></li>
-                        <li><a href="{{ url_for('admin_login') }}"><i class="ri-shield-user-line"></i> Admin Portal</a></li>
-                    </ul>
+                    <a href="{{ url_for('oncocare') }}" class="social-link" aria-label="OncoCare Portal">
+                        <i class="ri-microscope-line"></i>
+                    </a>
+                    <a href="mailto:info@rajan-poudel.com.np" class="social-link" aria-label="Email">
+                        <i class="ri-mail-line"></i>
+                    </a>
                 </div>
             </div>
+        </div>
 
-            <div class="footer-ekg-bar" aria-hidden="true">
-                <svg viewBox="0 0 800 32" preserveAspectRatio="none">
-                    <path d="M0,16 L240,16 L252,16 L260,5 L268,28 L276,9 L284,22 L292,16 L510,16 L522,16 L530,4 L538,28 L546,10 L554,21 L562,16 L800,16" />
-                </svg>
-            </div>
-
-            <div class="footer-bottom">
-                <p>&copy; 2026 Dr. Rajan Poudel (rajan-poudel.com.np). Educational &amp; research portfolio — content on OncoCare reflects study notes, not medical advice.</p>
-                <p class="footer-credit">Medical Portfolio &bull; Nepal</p>
-            </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 Dr. Rajan Poudel. All rights reserved.</p>
+            <p>Powered by <a href="https://globsoft.vercel.app" target="_blank" rel="noopener noreferrer">GlobSoft Tech</a></p>
         </div>
     </footer>
 
-    {% block scripts_before %}{% endblock %}
-    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/original.js') }}"></script>
     {% block extra_scripts %}{% endblock %}
 </body>
 </html>
