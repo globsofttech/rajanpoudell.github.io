@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Skills &amp; Clinical Focus | Rajan Poudel (Dr. Rajan Poudel){% endblock %}
+{% block meta_description %}Technical and medical skills of Rajan Poudel (Dr. Rajan Poudel): HTML/CSS, JavaScript, Python, Flutter, React, Node.js, leadership, research, clinical medicine, and oncology reading.{% endblock %}
+{% block canonical %}{{ site_url }}/skills{% endblock %}
+{% block hreflang_en %}{{ site_url }}/skills{% endblock %}
+{% block hreflang_default %}{{ site_url }}/skills{% endblock %}
+{% block og_title %}Skills &amp; Clinical Focus | Rajan Poudel (Dr. Rajan Poudel){% endblock %}
+{% block og_description %}Full-stack software skills (Python, JavaScript, Flutter, React, Node.js) paired with clinical medicine and oncology literature research.{% endblock %}
+{% block og_url %}{{ site_url }}/skills{% endblock %}
+{% block twitter_title %}Skills | Rajan Poudel (Dr. Rajan Poudel){% endblock %}
+{% block twitter_description %}Software development stack, leadership, research, and MBBS clinical focus areas of Rajan Poudel.{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": "{{ site_url }}/skills#webpage",
+      "url": "{{ site_url }}/skills",
+      "name": "Skills & Clinical Focus — Rajan Poudel",
+      "isPartOf": { "@id": "{{ site_url }}/#website" },
+      "about": { "@id": "{{ site_url }}/#person" }
+    },
+    {
+      "@type": "ItemList",
+      "name": "Core Skills of Rajan Poudel",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "HTML / CSS" },
+        { "@type": "ListItem", "position": 2, "name": "JavaScript" },
+        { "@type": "ListItem", "position": 3, "name": "Python" },
+        { "@type": "ListItem", "position": 4, "name": "Flutter" },
+        { "@type": "ListItem", "position": 5, "name": "React" },
+        { "@type": "ListItem", "position": 6, "name": "Node.js" },
+        { "@type": "ListItem", "position": 7, "name": "Leadership" },
+        { "@type": "ListItem", "position": 8, "name": "Medical & Oncology Research" }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site_url }}/" },
+        { "@type": "ListItem", "position": 2, "name": "Skills", "item": "{{ site_url }}/skills" }
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="eyebrow-pill">
+            {{ icon('code') }}
+            <span>SKILLS &amp; CAPABILITIES</span>
+        </div>
+        <h1>Technical craft meets <em>clinical discipline</em>.</h1>
+        <p class="page-hero-lead">
+            Technologies, leadership strengths, and medical focus areas developed by <strong>Rajan Poudel</strong> (Dr. Rajan Poudel) through self-learning, building <strong>GlobSoft Tech</strong>, and studying MBBS at Chitwan Medical College.
+        </p>
+    </div>
+</section>
+
+<section class="section" style="padding-top:24px;">
+    <div class="container">
+        <div class="section-head">
+            <div class="eyebrow-pill">{{ icon('terminal') }} <span>Software &amp; Leadership</span></div>
+            <h2>What I work with.</h2>
+            <p>Full-stack web, mobile, and product capabilities applied to real projects and healthcare ideas.</p>
+        </div>
+
+        <div class="skills-grid">
+            <article class="skill-card">
+                <div class="skill-icon-wrap">{{ icon('code') }}</div>
+                <h3>HTML / CSS</h3>
+                <p>Semantic markup, responsive layouts, accessible UI systems, and fast Core Web Vitals.</p>
+                <div class="skill-meter" role="progressbar" aria-label="HTML and CSS proficiency" aria-valuenow="90" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width:90%"></span>
+                </div>
+                <span class="pillar-tag">ADVANCED</span>
+            </article>
+
+            <article class="skill-card">
+                <div class="skill-icon-wrap">{{ icon('terminal') }}</div>
+                <h3>JavaScript</h3>
+                <p>Modern ES6+, interactive visualizations, DOM performance, and full-stack web apps.</p>
+                <div class="skill-meter" role="progressbar" aria-label="JavaScript proficiency" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width:85%"></span>
+                </div>
+                <span class="pillar-tag">ADVANCED</span>
+            </article>
+
+            <article class="skill-card">
+                <div class="skill-icon-wrap">{{ icon('server') }}</div>
+                <h3>Python</h3>
+                <p>Flask backends, APIs, automation scripts, data processing, and MongoDB integrations.</p>
+                <div class="skill-meter" role="progressbar" aria-label="Python proficiency" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width:80%"></span>
+                </div>
+                <span class="pillar-tag">PROFICIENT</span>
+            </article>
+
+            <article class="skill-card">
+                <div class="skill-icon-wrap">{{ icon('smartphone') }}</div>
+                <h3>Flutter</h3>
+                <p>Cross-platform mobile apps focused on clean ergonomics and smooth performance.</p>
+                <div class="skill-meter" role="progressbar" aria-label="Flutter proficiency" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width:75%"></span>
+                </div>
+                <span class="pillar-tag">PROFICIENT</span>
+            </article>
+
+            <article class="skill-card">
+                <div class="skill-icon-wrap">{{ icon('layers') }}</div>
+                <h3>React</h3>
+                <p>Component-driven interfaces, state management, and modern front-end workflows.</p>
+                <div class="skill-meter" role="progressbar" aria-label="React proficiency" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width:70%"></span>
+                </div>
+                <span class="pillar-tag">INTERMEDIATE</span>
+            </article>
+
+            <article class="skill-card">
+                <div class="skill-icon-wrap">{{ icon('globe') }}</div>
+                <h3>Node.js</h3>
+                <p>REST APIs, server-side JavaScript tooling, and scalable backend services.</p>
+                <div class="skill-meter" role="progressbar" aria-label="Node.js proficiency" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width:70%"></span>
+                </div>
+                <span class="pillar-tag">INTERMEDIATE</span>
+            </article>
+
+            <article class="skill-card">
+                <div class="skill-icon-wrap">{{ icon('users') }}</div>
+                <h3>Leadership</h3>
+                <p>Leading product direction and project management at GlobSoft Tech alongside MBBS study.</p>
+                <div class="skill-meter" role="progressbar" aria-label="Leadership proficiency" aria-valuenow="85" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width:85%"></span>
+                </div>
+                <span class="pillar-tag">STRONG</span>
+            </article>
+
+            <article class="skill-card">
+                <div class="skill-icon-wrap">{{ icon('search') }}</div>
+                <h3>Research</h3>
+                <p>Reading peer-reviewed oncology journals and synthesizing concise evidence summaries.</p>
+                <div class="skill-meter" role="progressbar" aria-label="Research proficiency" aria-valuenow="80" aria-valuemin="0" aria-valuemax="100">
+                    <span style="width:80%"></span>
+                </div>
+                <span class="pillar-tag">PROFICIENT</span>
+            </article>
+        </div>
+    </div>
+</section>
+
+<section class="section pillars-section">
+    <div class="container">
+        <div class="section-head centered">
+            <div class="eyebrow-pill">{{ icon('pulse') }} <span>Clinical Focus</span></div>
+            <h2>Core <em>medical pillars</em>.</h2>
+            <p>Disciplines guiding daily MBBS study, patient awareness, and cancer research notes on OncoCare.</p>
+        </div>
+
+        <div class="pillars-grid">
+            <article class="pillar-card tilt-3d">
+                <div class="pillar-icon">{{ icon('stethoscope') }}</div>
+                <h3>Clinical Medicine</h3>
+                <p>Grounding clinical observation in pathophysiology, structured history taking, and patient dignity.</p>
+                <span class="pillar-tag">MBBS CORE</span>
+            </article>
+
+            <article class="pillar-card is-oncology tilt-3d">
+                <div class="pillar-icon">{{ icon('microscope') }}</div>
+                <h3>Oncology Reading</h3>
+                <p>Daily review of cancer trials—translating findings into clear notes inside OncoCare.</p>
+                <span class="pillar-tag">DAILY HABIT</span>
+            </article>
+
+            <article class="pillar-card tilt-3d">
+                <div class="pillar-icon">{{ icon('shield-cross') }}</div>
+                <h3>Preventive Health</h3>
+                <p>Focusing on early screening, health literacy, and accessible medical awareness in Nepal.</p>
+                <span class="pillar-tag">PUBLIC HEALTH</span>
+            </article>
+
+            <article class="pillar-card tilt-3d">
+                <div class="pillar-icon">{{ icon('file-text') }}</div>
+                <h3>Medical Informatics</h3>
+                <p>Using software literacy and GlobSoft Tech tools to organize medical knowledge cleanly.</p>
+                <span class="pillar-tag">SUPPORT TOOL</span>
+            </article>
+        </div>
+
+        <div style="text-align:center;margin-top:38px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap;">
+            <a href="{{ url_for('oncocare') }}" class="btn btn-primary btn-sm">{{ icon('microscope') }} See OncoCare Research</a>
+            <a href="{{ url_for('contact') }}" class="btn btn-outline btn-sm">{{ icon('chat') }} Discuss a Collaboration</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

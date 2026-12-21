@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+
+{% block title %}Contact Rajan Poudel (Dr. Rajan Poudel) | Nepal{% endblock %}
+{% block meta_description %}Get in touch with Rajan Poudel (Dr. Rajan Poudel) for MBBS collaboration, OncoCare oncology article discussions, healthcare technology, or GlobSoft Tech software projects.{% endblock %}
+{% block canonical %}{{ site_url }}/contact{% endblock %}
+{% block hreflang_en %}{{ site_url }}/contact{% endblock %}
+{% block hreflang_default %}{{ site_url }}/contact{% endblock %}
+{% block og_title %}Contact Rajan Poudel (Dr. Rajan Poudel){% endblock %}
+{% block og_description %}Email, phone, and quick message desk for Rajan Poudel at Chitwan Medical College &amp; GlobSoft Tech, Nepal.{% endblock %}
+{% block og_url %}{{ site_url }}/contact{% endblock %}
+{% block twitter_title %}Contact Rajan Poudel{% endblock %}
+{% block twitter_description %}Reach Rajan Poudel (Dr. Rajan Poudel) for medical, OncoCare, or software collaboration.{% endblock %}
+
+{% block structured_data %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "ContactPage",
+      "@id": "{{ site_url }}/contact#webpage",
+      "url": "{{ site_url }}/contact",
+      "name": "Contact Rajan Poudel (Dr. Rajan Poudel)",
+      "isPartOf": { "@id": "{{ site_url }}/#website" },
+      "mainEntity": {
+        "@type": "Person",
+        "@id": "{{ site_url }}/#person",
+        "name": "Rajan Poudel",
+        "alternateName": ["Dr. Rajan Poudel", "Dr Rajan Poudel"],
+        "email": "info@rajan-poudel.com.np",
+        "telephone": "+977-9802922270",
+        "url": "{{ site_url }}/"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site_url }}/" },
+        { "@type": "ListItem", "position": 2, "name": "Contact", "item": "{{ site_url }}/contact" }
+      ]
+    }
+  ]
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<section class="page-hero">
+    <div class="container">
+        <div class="eyebrow-pill">
+            {{ icon('mail') }}
+            <span>CONTACT DESK</span>
+        </div>
+        <h1>A calmer way to <em>say hello</em>.</h1>
+        <p class="page-hero-lead">
+            Have a question about MBBS life in Nepal, an oncology note on <strong>OncoCare</strong>, or a software project with <strong>GlobSoft Tech</strong>? Reach <strong>Rajan Poudel</strong> directly below.
+        </p>
+    </div>
+</section>
+
+<section class="section" style="padding-top:24px;">
+    <div class="container">
+        <div class="contact-layout">
+            <aside class="contact-sidebar-info">
+                <h2>Direct Clinical &amp; Tech Desk</h2>
+                <p>Available for meaningful collaborations in medicine, healthcare technology, oncology literature, and software development.</p>
+
+                <div class="direct-line">
+                    {{ icon('mail') }}
+                    <div>
+                        <small>Email</small>
+                        <a href="mailto:info@rajan-poudel.com.np">info@rajan-poudel.com.np</a>
+                    </div>
+                </div>
+
+                <div class="direct-line">
+                    {{ icon('phone') }}
+                    <div>
+                        <small>Phone</small>
+                        <a href="tel:+9779802922270">+977 9802922270</a>
+                    </div>
+                </div>
+
+                <div class="direct-line">
+                    {{ icon('map-pin') }}
+                    <div>
+                        <small>Institution</small>
+                        <span>Chitwan Medical College, Nepal</span>
+                    </div>
+                </div>
+
+                <div class="direct-line">
+                    {{ icon('globe') }}
+                    <div>
+                        <small>Startup</small>
+                        <a href="https://globsoft.vercel.app" target="_blank" rel="noopener noreferrer">GlobSoft Tech</a>
+                    </div>
+                </div>
+
+                <div class="direct-line">
+                    {{ icon('link') }}
+                    <div>
+                        <small>Profiles</small>
+                        <a href="https://linktr.ee/rajanpoudel" target="_blank" rel="noopener noreferrer">linktr.ee/rajanpoudel</a>
+                    </div>
+                </div>
+            </aside>
+
+            {% include "_contact_wizard.html" %}
+        </div>
+    </div>
+</section>
+{% endblock %}

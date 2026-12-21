@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import os
 import re
+import time
 from datetime import datetime, timezone
 from functools import wraps
 from urllib.parse import urlparse
@@ -49,32 +50,144 @@ app.config.update(
 )
 
 SITE_URL = os.environ.get("SITE_URL", "https://rajan-poudel.com.np").rstrip("/")
+ASSET_VERSION = os.environ.get("ASSET_VERSION", "20261221")
+PUBLIC_CACHE_TTL = 60  # seconds
 
 _mongo_client = None
+_mongo_last_ok = 0.0
+_public_cache = {}
+
+
+def invalidate_public_cache():
+    """Clear cached public OncoCare queries after admin changes."""
+    _public_cache.clear()
+
+
+def _get_cached_oncocare_summary():
+    now = time.monotonic()
+    hit = _public_cache.get("summary")
+    if hit and (now - hit["ts"]) < PUBLIC_CACHE_TTL:
+        return hit["data"]
+
+    db, _ = get_db()
+    data = {
+        "latest_articles": [],
+        "primary_treatment": None,
+        "article_count": 0,
+        "db_connected": db is not None,
+    }
+    if db is not None:
+        try:
+            data["article_count"] = db.oncocare_articles.count_documents({})
+            cursor = db.oncocare_articles.find().sort(
+                [("read_date", DESCENDING), ("created_at", DESCENDING)]
+            ).limit(3)
+            data["latest_articles"] = [serialize_doc(doc) for doc in cursor]
+
+            primary_doc = db.oncocare_treatments.find_one(
+                {"is_primary": True}, sort=[("updated_at", DESCENDING)]
+            )
+            if not primary_doc:
+                primary_doc = db.oncocare_treatments.find_one(sort=[("updated_at", DESCENDING)])
+            if primary_doc:
+                data["primary_treatment"] = serialize_doc(primary_doc)
+        except Exception:
+            invalidate_mongo_client()
+            data["db_connected"] = False
+
+    _public_cache["summary"] = {"ts": now, "data": data}
+    return data
+
+
+def _get_cached_oncocare_full():
+    now = time.monotonic()
+    hit = _public_cache.get("full")
+    if hit and (now - hit["ts"]) < PUBLIC_CACHE_TTL:
+        return hit["data"]
+
+    db, db_err = get_db()
+    data = {
+        "articles": [],
+        "treatments": [],
+        "primary_treatment": None,
+        "cancer_types": [],
+        "db_connected": db is not None,
+        "db_error": db_err,
+    }
+    if db is not None:
+        try:
+            articles = [
+                serialize_doc(doc)
+                for doc in db.oncocare_articles.find().sort(
+                    [("read_date", DESCENDING), ("created_at", DESCENDING)]
+                )
+            ]
+            treatments = [
+                serialize_doc(doc)
+                for doc in db.oncocare_treatments.find().sort(
+                    [("is_primary", DESCENDING), ("updated_at", DESCENDING)]
+                )
+            ]
+            primary_treatment = next(
+                (t for t in treatments if t.get("is_primary")),
+                treatments[0] if treatments else None,
+            )
+            seen = set()
+            cancer_types = []
+            for a in articles:
+                ct = (a.get("cancer_type") or "").strip()
+                if ct and ct.lower() not in seen:
+                    seen.add(ct.lower())
+                    cancer_types.append(ct)
+            data.update(
+                {
+                    "articles": articles,
+                    "treatments": treatments,
+                    "primary_treatment": primary_treatment,
+                    "cancer_types": cancer_types,
+                }
+            )
+        except Exception as exc:
+            invalidate_mongo_client()
+            data["db_connected"] = False
+            data["db_error"] = f"MongoDB query failed: {exc}"
+
+    _public_cache["full"] = {"ts": now, "data": data}
+    return data
+
+
+def invalidate_mongo_client():
+    global _mongo_client, _mongo_last_ok
+    _mongo_client = None
+    _mongo_last_ok = 0.0
 
 
 def get_db():
-    """Return (db, error_message) using a cached MongoClient for MongoDB Atlas."""
-    global _mongo_client
+    """Return (db, error_message) using a cached MongoClient without pinging every request."""
+    global _mongo_client, _mongo_last_ok
     uri = os.environ.get("MONGODB_URI", "").strip()
     if not uri:
         return None, "MONGODB_URI is not configured in environment variables."
 
     db_name = os.environ.get("MONGODB_DB_NAME", "rajan_portfolio").strip() or "rajan_portfolio"
+    now = time.monotonic()
     try:
         if _mongo_client is None:
             _mongo_client = MongoClient(
                 uri,
                 tlsCAFile=certifi.where(),
-                serverSelectionTimeoutMS=5000,
-                connectTimeoutMS=5000,
+                serverSelectionTimeoutMS=3000,
+                connectTimeoutMS=3000,
+                socketTimeoutMS=4000,
             )
-        db = _mongo_client[db_name]
-        # Verify lightweight connectivity on demand
-        _mongo_client.admin.command("ping")
-        return db, None
+            _mongo_client.admin.command("ping")
+            _mongo_last_ok = now
+        elif (now - _mongo_last_ok) > 120:
+            _mongo_client.admin.command("ping")
+            _mongo_last_ok = now
+        return _mongo_client[db_name], None
     except Exception as exc:
-        _mongo_client = None
+        invalidate_mongo_client()
         return None, f"MongoDB connection failed: {exc}"
 
 
@@ -128,11 +241,34 @@ def login_required(fn):
     return wrapper
 
 
+@app.context_processor
+def inject_globals():
+    return {
+        "site_url": SITE_URL,
+        "asset_v": ASSET_VERSION,
+        "current_year": datetime.now(timezone.utc).year,
+    }
+
+
 @app.after_request
 def add_security_and_seo_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+
+    path = request.path or "/"
+    if path.startswith("/admin") or path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store, private"
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+    elif path.startswith("/static/") or path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif path in ("/robots.txt", "/sitemap.xml", "/manifest.webmanifest"):
+        response.headers.setdefault("Cache-Control", "public, max-age=3600")
+    elif response.status_code == 200 and "text/html" in response.content_type:
+        response.headers.setdefault(
+            "Cache-Control", "public, max-age=300, stale-while-revalidate=86400"
+        )
     return response
 
 
@@ -142,100 +278,88 @@ def add_security_and_seo_headers(response):
 
 @app.route("/")
 def index():
-    db, db_err = get_db()
-    latest_articles = []
-    primary_treatment = None
-    article_count = 0
-
-    if db is not None:
-        try:
-            article_count = db.oncocare_articles.count_documents({})
-            cursor = db.oncocare_articles.find().sort(
-                [("read_date", DESCENDING), ("created_at", DESCENDING)]
-            ).limit(3)
-            latest_articles = [serialize_doc(doc) for doc in cursor]
-
-            primary_doc = db.oncocare_treatments.find_one(
-                {"is_primary": True}, sort=[("updated_at", DESCENDING)]
-            )
-            if not primary_doc:
-                primary_doc = db.oncocare_treatments.find_one(sort=[("updated_at", DESCENDING)])
-            if primary_doc:
-                primary_treatment = serialize_doc(primary_doc)
-        except Exception:
-            pass
-
+    summary = _get_cached_oncocare_summary()
     return render_template(
         "index.html",
         site_url=SITE_URL,
-        latest_articles=latest_articles,
-        primary_treatment=primary_treatment,
-        article_count=article_count,
-        db_connected=db is not None,
+        latest_articles=summary["latest_articles"],
+        primary_treatment=summary["primary_treatment"],
+        article_count=summary["article_count"],
+        db_connected=summary["db_connected"],
     )
+
+
+@app.route("/about")
+def about():
+    summary = _get_cached_oncocare_summary()
+    return render_template(
+        "about.html",
+        site_url=SITE_URL,
+        article_count=summary["article_count"],
+    )
+
+
+@app.route("/about/")
+def about_trailing_redirect():
+    return redirect(url_for("about"), code=301)
+
+
+@app.route("/skills")
+def skills():
+    return render_template("skills.html", site_url=SITE_URL)
+
+
+@app.route("/skills/")
+def skills_trailing_redirect():
+    return redirect(url_for("skills"), code=301)
+
+
+@app.route("/contact")
+def contact():
+    return render_template("contact.html", site_url=SITE_URL)
+
+
+@app.route("/contact/")
+def contact_trailing_redirect():
+    return redirect(url_for("contact"), code=301)
 
 
 @app.route("/dr-rajan-poudel")
 @app.route("/dr-rajan-poudel/")
 @app.route("/rajan-poudel")
 @app.route("/rajan-poudel/")
-def dr_rajan_poudel_redirect():
-    """Canonical redirect so alternate branded URLs resolve cleanly to home."""
+@app.route("/home")
+@app.route("/home/")
+@app.route("/index.html")
+def canonical_home_redirect():
+    """Canonical 301 redirect so legacy/alternate branded URLs resolve cleanly to home."""
     return redirect(url_for("index"), code=301)
 
 
 @app.route("/oncocare")
-@app.route("/oncocare/")
 def oncocare():
-    db, db_err = get_db()
-    articles = []
-    treatments = []
-    primary_treatment = None
-    cancer_types = []
-
-    if db is not None:
-        try:
-            articles = [
-                serialize_doc(doc)
-                for doc in db.oncocare_articles.find().sort(
-                    [("read_date", DESCENDING), ("created_at", DESCENDING)]
-                )
-            ]
-            treatments = [
-                serialize_doc(doc)
-                for doc in db.oncocare_treatments.find().sort(
-                    [("is_primary", DESCENDING), ("updated_at", DESCENDING)]
-                )
-            ]
-            primary_treatment = next(
-                (t for t in treatments if t.get("is_primary")),
-                treatments[0] if treatments else None,
-            )
-            seen = set()
-            for a in articles:
-                ct = (a.get("cancer_type") or "").strip()
-                if ct and ct.lower() not in seen:
-                    seen.add(ct.lower())
-                    cancer_types.append(ct)
-        except Exception:
-            pass
-
+    data = _get_cached_oncocare_full()
     return render_template(
         "oncocare.html",
         site_url=SITE_URL,
-        articles=articles,
-        treatments=treatments,
-        primary_treatment=primary_treatment,
-        cancer_types=cancer_types,
-        db_connected=db is not None,
-        db_error=db_err,
+        articles=data["articles"],
+        treatments=data["treatments"],
+        primary_treatment=data["primary_treatment"],
+        cancer_types=data["cancer_types"],
+        db_connected=data["db_connected"],
+        db_error=data["db_error"],
     )
+
+
+@app.route("/oncocare/")
+def oncocare_trailing_redirect():
+    return redirect(url_for("oncocare"), code=301)
 
 
 @app.route("/assets/<path:filename>")
 def legacy_assets(filename):
     """Preserve legacy /assets/... URLs indexed by Google (photo, favicon, CV)."""
-    return send_from_directory(app.static_folder, filename)
+    return send_from_directory(app.static_folder, filename, max_age=31536000)
 
 
 @app.route("/robots.txt")
@@ -243,8 +367,13 @@ def robots_txt():
     content = (
         "User-agent: *\n"
         "Allow: /\n"
+        "Allow: /about\n"
+        "Allow: /skills\n"
         "Allow: /oncocare\n"
+        "Allow: /contact\n"
+        "Allow: /static/\n"
         "Disallow: /admin\n"
+        "Disallow: /admin/\n"
         "Disallow: /api/\n\n"
         f"Sitemap: {SITE_URL}/sitemap.xml\n"
     )
@@ -263,16 +392,42 @@ def sitemap_xml():
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>{SITE_URL}/static/img/rajan.jpg</image:loc>
-      <image:title>Dr. Rajan Poudel, MBBS Student at Chitwan Medical College, Nepal</image:title>
-      <image:caption>Dr. Rajan Poudel (Rajan Poudel), MBBS student in Nepal</image:caption>
+      <image:loc>{SITE_URL}/static/img/rajan-about.jpg</image:loc>
+      <image:title>Rajan Poudel (Dr. Rajan Poudel) - MBBS Student &amp; Software Developer in Nepal</image:title>
+      <image:caption>Rajan Poudel, MBBS scholar at Chitwan Medical College, founder of GlobSoft Tech, and creator of OncoCare in Nepal</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>{SITE_URL}/static/img/rajan-og.jpg</image:loc>
+      <image:title>Rajan Poudel | Dr. Rajan Poudel Official Portfolio</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>{SITE_URL}/about</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>{SITE_URL}/static/img/rajan-about.jpg</image:loc>
+      <image:title>About Rajan Poudel (Dr. Rajan Poudel)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>{SITE_URL}/skills</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>{SITE_URL}/oncocare</loc>
     <lastmod>{today}</lastmod>
     <changefreq>daily</changefreq>
     <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/contact</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
   <url>
     <loc>{SITE_URL}/static/Rajan-Poudel-cv.pdf</loc>
@@ -287,22 +442,32 @@ def sitemap_xml():
 @app.route("/manifest.webmanifest")
 def webmanifest():
     manifest = {
-        "name": "Dr. Rajan Poudel | MBBS & OncoCare Portfolio",
-        "short_name": "Dr. Rajan Poudel",
-        "description": "Personal portfolio and OncoCare oncology portal of Dr. Rajan Poudel, MBBS student in Nepal.",
+        "name": "Rajan Poudel | Dr. Rajan Poudel — MBBS, OncoCare & Dev",
+        "short_name": "Rajan Poudel",
+        "description": "Official portfolio of Rajan Poudel (Dr. Rajan Poudel) — MBBS student at Chitwan Medical College, OncoCare cancer notes, and software developer in Nepal.",
         "start_url": "/",
         "display": "standalone",
-        "background_color": "#0b0b0f",
-        "theme_color": "#d7ff3f",
+        "background_color": "#F5F8F8",
+        "theme_color": "#0D7377",
         "icons": [
             {
-                "src": "/static/img/favicon.png",
+                "src": "/static/img/icon-192.png",
                 "sizes": "192x192",
                 "type": "image/png",
-            }
+            },
+            {
+                "src": "/static/img/apple-touch-icon.png",
+                "sizes": "180x180",
+                "type": "image/png",
+            },
         ],
     }
     return jsonify(manifest)
+
+
+@app.errorhandler(404)
+def page_not_found(_err):
+    return render_template("404.html", site_url=SITE_URL), 404
 
 
 # ==============================================================================
@@ -568,8 +733,8 @@ def admin_create_article():
 
     if len(title) < 3 or len(title) > 250:
         return jsonify({"ok": False, "error": "Article title is required (3-250 chars)."}), 400
-    if len(short_note) > 1000:
-        return jsonify({"ok": False, "error": "Note must be under 1000 characters."}), 400
+    if len(short_note) < 3 or len(short_note) > 1000:
+        return jsonify({"ok": False, "error": "Short clinical note is required (3-1000 chars)."}), 400
 
     doc = {
         "title": title,
@@ -583,6 +748,7 @@ def admin_create_article():
     }
 
     res = db.oncocare_articles.insert_one(doc)
+    invalidate_public_cache()
     created = db.oncocare_articles.find_one({"_id": res.inserted_id})
     return jsonify({"ok": True, "article": serialize_doc(created)}), 201
 
@@ -601,8 +767,8 @@ def admin_update_article(article_id):
     data = request.get_json(silent=True) or {}
     title = (data.get("title") or "").strip()
     short_note = (data.get("short_note") or "").strip()
-    if len(title) < 3:
-        return jsonify({"ok": False, "error": "Article title is required."}), 400
+    if len(title) < 3 or len(short_note) < 3:
+        return jsonify({"ok": False, "error": "Title and short note are required."}), 400
 
     updates = {
         "title": title[:250],
@@ -619,6 +785,7 @@ def admin_update_article(article_id):
     if res.matched_count == 0:
         return jsonify({"ok": False, "error": "Article not found."}), 404
 
+    invalidate_public_cache()
     updated = db.oncocare_articles.find_one({"_id": oid})
     return jsonify({"ok": True, "article": serialize_doc(updated)})
 
@@ -637,6 +804,7 @@ def admin_delete_article(article_id):
     res = db.oncocare_articles.delete_one({"_id": oid})
     if res.deleted_count == 0:
         return jsonify({"ok": False, "error": "Article not found."}), 404
+    invalidate_public_cache()
     return jsonify({"ok": True})
 
 
@@ -694,6 +862,7 @@ def admin_create_treatment():
     }
 
     res = db.oncocare_treatments.insert_one(doc)
+    invalidate_public_cache()
     created = db.oncocare_treatments.find_one({"_id": res.inserted_id})
     return jsonify({"ok": True, "treatment": serialize_doc(created)}), 201
 
@@ -738,6 +907,7 @@ def admin_update_treatment(treatment_id):
     if res.matched_count == 0:
         return jsonify({"ok": False, "error": "Treatment not found."}), 404
 
+    invalidate_public_cache()
     updated = db.oncocare_treatments.find_one({"_id": oid})
     return jsonify({"ok": True, "treatment": serialize_doc(updated)})
 
@@ -756,6 +926,7 @@ def admin_delete_treatment(treatment_id):
     res = db.oncocare_treatments.delete_one({"_id": oid})
     if res.deleted_count == 0:
         return jsonify({"ok": False, "error": "Treatment not found."}), 404
+    invalidate_public_cache()
     return jsonify({"ok": True})
 
 

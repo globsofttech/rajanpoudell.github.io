@@ -1,208 +1,239 @@
 (function () {
     "use strict";
 
-    /* ===== 1. MBBS Medical Preloader ===== */
-    const preloader = document.getElementById("mbbs-preloader");
-    if (preloader) {
-        const hidePreloader = () => preloader.classList.add("is-done");
-        window.addEventListener("load", () => setTimeout(hidePreloader, 420));
-        setTimeout(hidePreloader, 1300);
-    }
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    /* ===== 2. Subtle Particles Canvas (Original Feel, Medical Palette) ===== */
-    const canvas = document.getElementById("particles-canvas");
-    if (canvas) {
-        const ctx = canvas.getContext("2d");
-        let particles = [];
-        let w = 0, h = 0;
-        const PARTICLE_COUNT = 48;
-        const MAX_DIST = 135;
+    /* ===== 1. Sticky Header & Mobile Nav ===== */
+    const siteHeader = document.getElementById("siteHeader");
+    const navBurger = document.getElementById("navBurger");
+    const navMenu = document.getElementById("navMenu");
 
-        function resize() {
-            w = canvas.width = window.innerWidth;
-            h = canvas.height = window.innerHeight;
-        }
-
-        function createParticles() {
-            particles = [];
-            for (let i = 0; i < PARTICLE_COUNT; i++) {
-                particles.push({
-                    x: Math.random() * w,
-                    y: Math.random() * h,
-                    vx: (Math.random() - 0.5) * 0.42,
-                    vy: (Math.random() - 0.5) * 0.42,
-                    r: Math.random() * 1.8 + 0.6,
-                    alpha: Math.random() * 0.35 + 0.1,
+    if (siteHeader) {
+        let ticking = false;
+        const onScroll = () => {
+            if (!ticking) {
+                ticking = true;
+                requestAnimationFrame(() => {
+                    siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
+                    ticking = false;
                 });
             }
-        }
-
-        function draw() {
-            ctx.clearRect(0, 0, w, h);
-            for (let i = 0; i < particles.length; i++) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                if (p.x < 0) p.x = w;
-                if (p.x > w) p.x = 0;
-                if (p.y < 0) p.y = h;
-                if (p.y > h) p.y = 0;
-
-                ctx.beginPath();
-                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-                ctx.fillStyle = `rgba(45, 212, 191, ${p.alpha})`;
-                ctx.fill();
-
-                for (let j = i + 1; j < particles.length; j++) {
-                    const p2 = particles[j];
-                    const dx = p.x - p2.x;
-                    const dy = p.y - p2.y;
-                    const dist = Math.sqrt(dx * dx + dy * dy);
-                    if (dist < MAX_DIST) {
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(p2.x, p2.y);
-                        ctx.strokeStyle = `rgba(56, 189, 248, ${0.07 * (1 - dist / MAX_DIST)})`;
-                        ctx.lineWidth = 0.6;
-                        ctx.stroke();
-                    }
-                }
-            }
-            requestAnimationFrame(draw);
-        }
-
-        resize();
-        createParticles();
-        draw();
-        window.addEventListener("resize", () => {
-            resize();
-            createParticles();
-        });
-    }
-
-    /* ===== 3. Navbar Scroll & Mobile Nav ===== */
-    const navbar = document.getElementById("navbar");
-    if (navbar) {
-        const navLinks = document.querySelectorAll(".nav-links a:not(.nav-cta)");
-        const sections = document.querySelectorAll(".section");
-
-        const onScroll = () => {
-            navbar.classList.toggle("scrolled", window.scrollY > 40);
-            let current = "";
-            sections.forEach((sec) => {
-                if (window.scrollY >= sec.offsetTop - 160) {
-                    current = sec.getAttribute("id");
-                }
-            });
-            navLinks.forEach((link) => {
-                const href = link.getAttribute("href") || "";
-                if (href.includes("#") && current) {
-                    link.classList.toggle("active", href.endsWith("#" + current));
-                }
-            });
         };
         window.addEventListener("scroll", onScroll, { passive: true });
-        onScroll();
+        siteHeader.classList.toggle("is-scrolled", window.scrollY > 24);
     }
 
-    const toggle = document.getElementById("navToggle");
-    const navLinksWrap = document.getElementById("navLinks");
-    const overlay = document.getElementById("navOverlay");
-    if (toggle && navLinksWrap && overlay) {
-        const closeNav = () => {
-            toggle.classList.remove("active");
-            navLinksWrap.classList.remove("open");
-            overlay.classList.remove("visible");
-        };
-        toggle.addEventListener("click", () => {
-            const isOpen = navLinksWrap.classList.contains("open");
-            if (isOpen) closeNav();
-            else {
-                toggle.classList.add("active");
-                navLinksWrap.classList.add("open");
-                overlay.classList.add("visible");
-            }
+    if (navBurger && navMenu) {
+        navBurger.addEventListener("click", () => {
+            const open = navMenu.classList.toggle("is-open");
+            navBurger.setAttribute("aria-expanded", String(open));
         });
-        overlay.addEventListener("click", closeNav);
-        navLinksWrap.querySelectorAll("a").forEach((a) => a.addEventListener("click", closeNav));
+        navMenu.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => {
+                navMenu.classList.remove("is-open");
+                navBurger.setAttribute("aria-expanded", "false");
+            });
+        });
     }
 
-    /* ===== 4. Scroll Reveal ===== */
-    const reveals = document.querySelectorAll(".reveal");
-    if (reveals.length && "IntersectionObserver" in window) {
-        const observer = new IntersectionObserver(
-            (entries) => {
-                entries.forEach((entry) => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add("revealed");
-                        observer.unobserve(entry.target);
-                    }
-                });
-            },
-            { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
-        );
-        reveals.forEach((el) => observer.observe(el));
-    } else {
-        reveals.forEach((el) => el.classList.add("revealed"));
-    }
+    /* ===== 2. Lightweight rAF-Throttled 3D Pointer Tilt ===== */
+    if (!prefersReduced && window.matchMedia && window.matchMedia("(pointer: fine)").matches) {
+        document.querySelectorAll(".tilt-3d").forEach((card) => {
+            let rafId = 0;
+            let cachedRect = null;
+            let lastX = 0;
+            let lastY = 0;
 
-    /* ===== 5. Cursor Glow + 3D Depth Parallax (Restored from Original) ===== */
-    if (
-        window.matchMedia("(pointer: fine)").matches &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
-        const glow = document.getElementById("cursorGlow");
-        if (glow) {
-            let rafId = null;
-            let px = 0, py = 0;
-            document.addEventListener("mousemove", (e) => {
-                px = e.clientX;
-                py = e.clientY;
+            card.addEventListener("pointerenter", () => {
+                cachedRect = card.getBoundingClientRect();
+            }, { passive: true });
+
+            card.addEventListener("pointermove", (e) => {
+                if (!cachedRect) cachedRect = card.getBoundingClientRect();
+                lastX = e.clientX;
+                lastY = e.clientY;
                 if (rafId) return;
                 rafId = requestAnimationFrame(() => {
-                    glow.style.left = px + "px";
-                    glow.style.top = py + "px";
-                    glow.style.opacity = "1";
-                    rafId = null;
+                    rafId = 0;
+                    const x = (lastX - cachedRect.left) / (cachedRect.width || 1) - 0.5;
+                    const y = (lastY - cachedRect.top) / (cachedRect.height || 1) - 0.5;
+                    card.style.transform = `perspective(950px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 7).toFixed(2)}deg) translateY(-3px)`;
                 });
-            });
-            document.addEventListener("mouseleave", () => { glow.style.opacity = "0"; });
-            document.querySelectorAll("a, button, input, textarea, .skill-card, .choice-btn").forEach((el) => {
-                el.addEventListener("mouseenter", () => glow.classList.add("is-hovering"));
-                el.addEventListener("mouseleave", () => glow.classList.remove("is-hovering"));
-            });
+            }, { passive: true });
+
+            card.addEventListener("pointerleave", () => {
+                if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+                cachedRect = null;
+                card.style.transform = "";
+            }, { passive: true });
+        });
+    }
+
+    /* ===== 3. Interactive 3D DNA Double Helix Canvas (Pauses Offscreen) ===== */
+    const dnaCanvas = document.getElementById("dna-3d-canvas");
+    if (dnaCanvas && dnaCanvas.getContext) {
+        const ctx = dnaCanvas.getContext("2d");
+        const stage = dnaCanvas.parentElement;
+        let w = 460;
+        let h = 490;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        let targetTiltX = 0.22;
+        let targetTiltY = 0;
+        let angle = 0;
+        let stageRect = null;
+        let visible = true;
+        let running = false;
+
+        const cells = Array.from({ length: 12 }, (_, i) => ({
+            x: (Math.random() - 0.5) * 300,
+            y: (Math.random() - 0.5) * 320,
+            z: (Math.random() - 0.5) * 240,
+            r: 5 + Math.random() * 9,
+            speed: 0.004 + Math.random() * 0.005,
+            phase: i * 0.9,
+            isCrimson: i % 4 === 0,
+        }));
+
+        function applySize(width, height) {
+            if (!width || !height) return;
+            w = width;
+            h = height;
+            dnaCanvas.width = Math.round(w * dpr);
+            dnaCanvas.height = Math.round(h * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
 
-        document.querySelectorAll(".skill-card, .about-image-card, .research-card").forEach((card) => {
-            card.addEventListener("pointermove", (event) => {
-                const rect = card.getBoundingClientRect();
-                const x = (event.clientX - rect.left) / rect.width - 0.5;
-                const y = (event.clientY - rect.top) / rect.height - 0.5;
-                card.style.transform = `perspective(900px) rotateX(${(y * -5).toFixed(2)}deg) rotateY(${(x * 5).toFixed(2)}deg) translateY(-4px)`;
+        if ("ResizeObserver" in window && stage) {
+            const ro = new ResizeObserver((entries) => {
+                const r = entries[0].contentRect;
+                applySize(r.width, r.height);
+                stageRect = null;
+                if (prefersReduced) drawFrame();
             });
-            card.addEventListener("pointerleave", () => {
-                card.style.transform = "";
-            });
-        });
+            ro.observe(stage);
+        } else if (stage) {
+            applySize(stage.clientWidth, stage.clientHeight);
+        }
 
-        const objects = document.querySelector(".hero-3d-elements");
-        const orbit = document.querySelector(".hero-orbit-stage");
-        if (objects || orbit) {
-            document.addEventListener("pointermove", (event) => {
-                const x = (event.clientX / window.innerWidth - 0.5) * 2;
-                const y = (event.clientY / window.innerHeight - 0.5) * 2;
-                if (objects) {
-                    objects.style.transform = `perspective(900px) rotateY(${(x * 4).toFixed(2)}deg) rotateX(${(y * -3).toFixed(2)}deg)`;
+        if (stage && !prefersReduced) {
+            stage.addEventListener("pointerenter", () => {
+                stageRect = stage.getBoundingClientRect();
+            }, { passive: true });
+            stage.addEventListener("pointermove", (e) => {
+                if (!stageRect) stageRect = stage.getBoundingClientRect();
+                const mx = (e.clientX - stageRect.left) / (stageRect.width || 1) - 0.5;
+                const my = (e.clientY - stageRect.top) / (stageRect.height || 1) - 0.5;
+                targetTiltY = mx * 0.6;
+                targetTiltX = 0.22 - my * 0.4;
+            }, { passive: true });
+        }
+
+        function project3D(x, y, z) {
+            const cosX = Math.cos(targetTiltX);
+            const sinX = Math.sin(targetTiltX);
+            const cosZ = Math.cos(0.32 + targetTiltY * 0.25);
+            const sinZ = Math.sin(0.32 + targetTiltY * 0.25);
+            const x1 = x * cosZ - y * sinZ;
+            const y1 = x * sinZ + y * cosZ;
+            const y2 = y1 * cosX - z * sinX;
+            const z2 = y1 * sinX + z * cosX;
+            const fov = 520;
+            const scale = fov / (fov + z2 + 120);
+            return { sx: w / 2 + x1 * scale, sy: h / 2 - 12 + y2 * scale, scale, z: z2 };
+        }
+
+        function drawFrame() {
+            ctx.clearRect(0, 0, w, h);
+            const items = [];
+            for (let i = 0; i < cells.length; i++) {
+                const c = cells[i];
+                if (!prefersReduced) c.phase += c.speed;
+                const p = project3D(c.x + Math.sin(c.phase) * 14, c.y + Math.cos(c.phase * 0.8) * 18, c.z);
+                items.push({ type: 2, z: p.z, sx: p.sx, sy: p.sy, r: c.r * p.scale, isCrimson: c.isCrimson });
+            }
+
+            const pairs = 20;
+            const radius = Math.min(w, h) * 0.19;
+            const heightSpan = Math.min(h * 0.72, 340);
+
+            for (let i = 0; i < pairs; i++) {
+                const t = i / (pairs - 1);
+                const y = (t - 0.5) * heightSpan;
+                const theta = angle + t * Math.PI * 3.1;
+                const pA = project3D(Math.cos(theta) * radius, y, Math.sin(theta) * radius);
+                const pB = project3D(Math.cos(theta + Math.PI) * radius, y, Math.sin(theta + Math.PI) * radius);
+                items.push({ type: 0, z: (pA.z + pB.z) / 2, pA, pB });
+                items.push({ type: 1, z: pA.z, sx: pA.sx, sy: pA.sy, r: 6.2 * pA.scale, strand: 0 });
+                items.push({ type: 1, z: pB.z, sx: pB.sx, sy: pB.sy, r: 6.2 * pB.scale, strand: 1 });
+            }
+
+            items.sort((a, b) => b.z - a.z);
+
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i];
+                if (item.type === 0) {
+                    ctx.beginPath();
+                    ctx.moveTo(item.pA.sx, item.pA.sy);
+                    ctx.lineTo(item.pB.sx, item.pB.sy);
+                    ctx.strokeStyle = "rgba(13, 115, 119, 0.26)";
+                    ctx.lineWidth = 1.6;
+                    ctx.stroke();
+                } else if (item.type === 1) {
+                    const grad = ctx.createRadialGradient(item.sx - item.r * 0.3, item.sy - item.r * 0.3, 1, item.sx, item.sy, item.r);
+                    if (item.strand === 0) {
+                        grad.addColorStop(0, "#5EEAD4");
+                        grad.addColorStop(1, "#0D7377");
+                    } else {
+                        grad.addColorStop(0, "#FDA4AF");
+                        grad.addColorStop(1, "#C81E4B");
+                    }
+                    ctx.beginPath();
+                    ctx.arc(item.sx, item.sy, Math.max(2, item.r), 0, Math.PI * 2);
+                    ctx.fillStyle = grad;
+                    ctx.fill();
+                } else {
+                    ctx.beginPath();
+                    ctx.arc(item.sx, item.sy, Math.max(2, item.r), 0, Math.PI * 2);
+                    ctx.fillStyle = item.isCrimson ? "rgba(200, 30, 75, 0.14)" : "rgba(20, 160, 152, 0.16)";
+                    ctx.fill();
+                    ctx.strokeStyle = item.isCrimson ? "rgba(200, 30, 75, 0.28)" : "rgba(13, 115, 119, 0.25)";
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
                 }
-                if (orbit) {
-                    orbit.style.marginLeft = (x * 12).toFixed(1) + "px";
-                    orbit.style.marginTop = (y * 10).toFixed(1) + "px";
-                }
+            }
+        }
+
+        function loop() {
+            if (!visible || document.hidden) { running = false; return; }
+            angle += 0.016;
+            drawFrame();
+            requestAnimationFrame(loop);
+        }
+
+        function startLoop() {
+            if (prefersReduced || running || !visible || document.hidden) return;
+            running = true;
+            requestAnimationFrame(loop);
+        }
+
+        drawFrame();
+
+        if (!prefersReduced) {
+            if ("IntersectionObserver" in window && stage) {
+                const io = new IntersectionObserver((entries) => {
+                    visible = entries[0].isIntersecting;
+                    if (visible) startLoop();
+                }, { threshold: 0.01 });
+                io.observe(stage);
+            }
+            document.addEventListener("visibilitychange", () => {
+                if (!document.hidden && visible) startLoop();
             });
+            startLoop();
         }
     }
 
-    /* ===== 6. 4-Step Minimal Contact Wizard ===== */
+    /* ===== 4. 4-Step Minimal Contact Wizard ===== */
     const wizard = document.getElementById("contactWizard");
     if (wizard) {
         const steps = wizard.querySelectorAll(".wizard-step");
@@ -234,33 +265,20 @@
             if (qTopic) selectedTopic = qTopic;
             if (qArticle && articleRefInput && articleBanner) {
                 articleRefInput.value = qArticle;
-                articleBanner.style.display = "inline-flex";
-                articleBanner.querySelector("span").textContent = `Article: ${qArticle}`;
+                articleBanner.style.display = "flex";
+                articleBanner.querySelector("span").textContent = `Referencing: ${qArticle}`;
             }
-            wizard.querySelectorAll(".topic-choice").forEach((b) => {
-                b.classList.toggle("is-selected", b.dataset.topic === selectedTopic);
+            wizard.querySelectorAll(".topic-choice").forEach((btn) => {
+                btn.classList.toggle("is-selected", btn.dataset.topic === selectedTopic);
             });
             showStep(3);
         }
 
-        document.getElementById("wizardYesBtn")?.addEventListener("click", () => {
-            noBox.style.display = "none";
-            formBody.style.display = "block";
-            showStep(2);
-        });
-
-        document.getElementById("wizardNoBtn")?.addEventListener("click", () => {
-            formBody.style.display = "none";
-            noBox.style.display = "block";
-        });
-
-        document.getElementById("wizardReopenBtn")?.addEventListener("click", () => {
-            noBox.style.display = "none";
-            formBody.style.display = "block";
-            showStep(1);
-        });
-
-        document.getElementById("wizardResetBtn")?.addEventListener("click", () => {
+        const bind = (id, fn) => { const el = document.getElementById(id); if (el) el.addEventListener("click", fn); };
+        bind("wizardYesBtn", () => { noBox.style.display = "none"; formBody.style.display = "block"; showStep(2); });
+        bind("wizardNoBtn", () => { formBody.style.display = "none"; noBox.style.display = "block"; });
+        bind("wizardReopenBtn", () => { noBox.style.display = "none"; formBody.style.display = "block"; showStep(1); });
+        bind("wizardResetBtn", () => {
             successBox.style.display = "none";
             formBody.style.display = "block";
             document.getElementById("contactName").value = "";
@@ -275,7 +293,8 @@
                 btn.classList.add("is-selected");
                 selectedTopic = btn.dataset.topic;
                 showStep(3);
-                setTimeout(() => document.getElementById("contactName")?.focus(), 160);
+                const nameEl = document.getElementById("contactName");
+                if (nameEl) setTimeout(() => nameEl.focus(), 160);
             });
         });
 
@@ -283,61 +302,46 @@
             btn.addEventListener("click", () => showStep(Number(btn.dataset.goStep)));
         });
 
-        document.getElementById("step3NextBtn")?.addEventListener("click", () => {
+        bind("step3NextBtn", () => {
             const name = document.getElementById("contactName").value.trim();
             const email = document.getElementById("contactEmail").value.trim();
-            if (name.length < 2) {
-                errorBox.textContent = "Please enter your name.";
-                return;
-            }
-            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-                errorBox.textContent = "Please enter a valid email address.";
-                return;
-            }
+            if (name.length < 2) { errorBox.textContent = "Please enter your name."; return; }
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { errorBox.textContent = "Please enter a valid email address."; return; }
             showStep(4);
-            setTimeout(() => document.getElementById("contactMessage")?.focus(), 160);
+            const msgEl = document.getElementById("contactMessage");
+            if (msgEl) setTimeout(() => msgEl.focus(), 160);
         });
 
-        const submitBtn = document.getElementById("wizardSubmitBtn");
-        submitBtn?.addEventListener("click", async () => {
+        bind("wizardSubmitBtn", async () => {
+            const submitBtn = document.getElementById("wizardSubmitBtn");
             const name = document.getElementById("contactName").value.trim();
             const email = document.getElementById("contactEmail").value.trim();
             const message = document.getElementById("contactMessage").value.trim();
             const article_ref = articleRefInput ? articleRefInput.value.trim() : "";
 
-            if (message.length < 3) {
-                errorBox.textContent = "Please enter a short message.";
-                return;
-            }
+            if (message.length < 3) { errorBox.textContent = "Please type a short note before sending."; return; }
 
             errorBox.textContent = "";
-            const orig = submitBtn.innerHTML;
+            const origHtml = submitBtn.innerHTML;
             submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="ri-loader-4-line"></i> Sending...';
+            submitBtn.textContent = "Sending...";
 
             try {
                 const res = await fetch("/api/contact", {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({
-                        name,
-                        email,
-                        topic: selectedTopic,
-                        article_ref,
-                        message,
-                    }),
+                    body: JSON.stringify({ name, email, topic: selectedTopic, article_ref, message }),
                 });
                 const data = await res.json();
                 if (!res.ok || !data.ok) throw new Error(data.error || "Could not send message.");
                 formBody.style.display = "none";
                 successBox.style.display = "block";
-                document.getElementById("successRefText").textContent =
-                    `Topic: ${selectedTopic} • Delivered to Dr. Rajan Poudel.`;
+                document.getElementById("successRefText").textContent = `Topic: ${selectedTopic} • Received by Rajan Poudel.`;
             } catch (err) {
                 errorBox.textContent = err.message;
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.innerHTML = orig;
+                submitBtn.innerHTML = origHtml;
             }
         });
     }

@@ -1,0 +1,128 @@
+{% from "_icons.html" import icon -%}
+<div class="wizard-card" id="contactWizard">
+    <div id="wizardStepsBody">
+        <div class="wizard-progress">
+            <span class="wizard-step-label" id="wizardStepLabel">STEP 01 / 04</span>
+            <div class="wizard-dots" aria-hidden="true">
+                <span class="is-active"></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <div id="articleRefBanner" class="eyebrow-pill" style="display:none;margin-bottom:14px;">
+            {{ icon('file-text') }}
+            <span></span>
+        </div>
+        <input type="hidden" id="contactArticleRef" value="">
+
+        <!-- Step 1: Yes / No -->
+        <div class="wizard-step is-active" data-step="1">
+            <h3 class="wizard-question">Want to send a message to Rajan Poudel?</h3>
+            <p class="wizard-hint">Tap one option to continue.</p>
+            <div class="choice-pair">
+                <button type="button" class="choice-btn" id="wizardYesBtn">
+                    {{ icon('send') }}
+                    <strong>Yes, let's connect</strong>
+                    <span>Takes about 20 seconds</span>
+                </button>
+                <button type="button" class="choice-btn" id="wizardNoBtn">
+                    {{ icon('eye') }}
+                    <strong>No, just browsing</strong>
+                    <span>Exploring portfolio &amp; OncoCare</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Topic -->
+        <div class="wizard-step" data-step="2">
+            <h3 class="wizard-question">What is your note about?</h3>
+            <p class="wizard-hint">Pick the closest match.</p>
+            <div class="topic-pills">
+                <button type="button" class="choice-btn topic-choice is-selected" data-topic="Medical / MBBS">
+                    {{ icon('stethoscope') }}
+                    <strong>Medical / MBBS</strong>
+                    <span>Study, rotations &amp; academics</span>
+                </button>
+                <button type="button" class="choice-btn topic-choice" data-topic="OncoCare Research">
+                    {{ icon('microscope') }}
+                    <strong>OncoCare Research</strong>
+                    <span>Cancer articles &amp; treatment notes</span>
+                </button>
+                <button type="button" class="choice-btn topic-choice" data-topic="Software / GlobSoft Tech">
+                    {{ icon('code') }}
+                    <strong>Software / GlobSoft</strong>
+                    <span>Web, Flutter &amp; tech projects</span>
+                </button>
+                <button type="button" class="choice-btn topic-choice" data-topic="Quick Hello">
+                    {{ icon('chat') }}
+                    <strong>Quick Hello</strong>
+                    <span>General message</span>
+                </button>
+            </div>
+            <div class="wizard-nav">
+                <button type="button" class="btn btn-outline btn-sm" data-go-step="1">&larr; Back</button>
+            </div>
+        </div>
+
+        <!-- Step 3: Name & Email -->
+        <div class="wizard-step" data-step="3">
+            <h3 class="wizard-question">Who am I speaking with?</h3>
+            <p class="wizard-hint">Just your name and email so I can reply.</p>
+            <div class="field-stack">
+                <div class="field-group">
+                    <label for="contactName">Your Name</label>
+                    <input type="text" id="contactName" placeholder="e.g., Sita Sharma" autocomplete="name">
+                </div>
+                <div class="field-group">
+                    <label for="contactEmail">Your Email</label>
+                    <input type="email" id="contactEmail" placeholder="name@example.com" autocomplete="email">
+                </div>
+            </div>
+            <div class="wizard-nav">
+                <button type="button" class="btn btn-outline btn-sm" data-go-step="2">&larr; Back</button>
+                <button type="button" class="btn btn-primary btn-sm" id="step3NextBtn">Continue &rarr;</button>
+            </div>
+        </div>
+
+        <!-- Step 4: Short Message -->
+        <div class="wizard-step" data-step="4">
+            <h3 class="wizard-question">Drop your short message.</h3>
+            <p class="wizard-hint">Keep it brief—every message goes directly to my dashboard.</p>
+            <div class="field-group">
+                <label for="contactMessage">Message</label>
+                <textarea id="contactMessage" rows="4" placeholder="Write your message here..."></textarea>
+            </div>
+            <div class="wizard-nav">
+                <button type="button" class="btn btn-outline btn-sm" data-go-step="3">&larr; Back</button>
+                <button type="button" class="btn btn-primary btn-sm" id="wizardSubmitBtn">
+                    {{ icon('send') }} Send Note
+                </button>
+            </div>
+        </div>
+
+        <div class="wizard-error" id="wizardError" role="alert"></div>
+    </div>
+
+    <!-- Friendly "No" Response -->
+    <div id="wizardNoBox" class="wizard-result-box" style="display:none;">
+        <div class="wizard-result-icon">{{ icon('heart-pulse') }}</div>
+        <h3 style="font-family:var(--font-serif);font-size:1.8rem;margin-bottom:8px;">Wishing you great health!</h3>
+        <p style="color:var(--ink-secondary);margin-bottom:20px;">
+            Thank you for visiting. Feel free to explore my daily oncology notes on <strong>OncoCare</strong> anytime.
+        </p>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <a href="{{ url_for('oncocare') }}" class="btn btn-primary btn-sm">Visit OncoCare</a>
+            <button type="button" class="btn btn-outline btn-sm" id="wizardReopenBtn">Actually, send a note</button>
+        </div>
+    </div>
+
+    <!-- Success Receipt -->
+    <div id="wizardSuccessBox" class="wizard-result-box" style="display:none;">
+        <div class="wizard-result-icon">{{ icon('check-circle') }}</div>
+        <h3 style="font-family:var(--font-serif);font-size:1.85rem;margin-bottom:8px;">Note received cleanly.</h3>
+        <p id="successRefText" style="color:var(--ink-secondary);margin-bottom:20px;"></p>
+        <button type="button" class="btn btn-soft btn-sm" id="wizardResetBtn">Send another note</button>
+    </div>
+</div>
