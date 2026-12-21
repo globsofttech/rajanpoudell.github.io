@@ -2,6 +2,7 @@ import hashlib
 import hmac
 import os
 import re
+import time
 from datetime import datetime, timezone
 from functools import wraps
 from urllib.parse import urlparse
@@ -46,14 +47,26 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("VERCEL", "") == "1",
     PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 7,
+    SEND_FILE_MAX_AGE_DEFAULT=60 * 60 * 24 * 365,
 )
 
 SITE_URL = os.environ.get("SITE_URL", "https://rajan-poudel.com.np").rstrip("/")
 
 _mongo_client = None
+_cache = {
+    "article_count": {"value": 0, "expires": 0.0, "connected": False},
+    "oncocare": {"value": None, "expires": 0.0},
+}
+PUBLIC_CACHE_TTL = 300  # 5 minutes
 
 
-def get_db():
+def invalidate_public_cache():
+    """Clear cached public data whenever admin modifies OncoCare content."""
+    _cache["article_count"]["expires"] = 0.0
+    _cache["oncocare"]["expires"] = 0.0
+
+
+def get_db(ping: bool = False):
     """Return (db, error_message) using a cached MongoClient for MongoDB Atlas."""
     global _mongo_client
     uri = os.environ.get("MONGODB_URI", "").strip()
@@ -66,16 +79,90 @@ def get_db():
             _mongo_client = MongoClient(
                 uri,
                 tlsCAFile=certifi.where(),
-                serverSelectionTimeoutMS=5000,
-                connectTimeoutMS=5000,
+                serverSelectionTimeoutMS=2500,
+                connectTimeoutMS=2500,
+                socketTimeoutMS=4000,
             )
         db = _mongo_client[db_name]
-        # Verify lightweight connectivity on demand
-        _mongo_client.admin.command("ping")
+        if ping:
+            _mongo_client.admin.command("ping")
         return db, None
     except Exception as exc:
         _mongo_client = None
         return None, f"MongoDB connection failed: {exc}"
+
+
+def get_cached_article_count():
+    """Return (article_count, db_connected) with a 5-min in-memory TTL cache."""
+    now = time.monotonic()
+    entry = _cache["article_count"]
+    if now < entry["expires"]:
+        return entry["value"], entry["connected"]
+
+    db, _ = get_db(ping=False)
+    if db is None:
+        entry.update({"value": 0, "connected": False, "expires": now + 60})
+        return 0, False
+
+    try:
+        count = db.oncocare_articles.count_documents({})
+        entry.update({"value": count, "connected": True, "expires": now + PUBLIC_CACHE_TTL})
+        return count, True
+    except Exception:
+        return entry["value"], False
+
+
+def get_cached_oncocare_data():
+    """Return cached OncoCare articles, treatments, primary_treatment, cancer_types, and db state."""
+    now = time.monotonic()
+    entry = _cache["oncocare"]
+    if entry["value"] is not None and now < entry["expires"]:
+        return entry["value"]
+
+    db, db_err = get_db(ping=False)
+    articles = []
+    treatments = []
+    primary_treatment = None
+    cancer_types = []
+
+    if db is not None:
+        try:
+            articles = [
+                serialize_doc(doc)
+                for doc in db.oncocare_articles.find().sort(
+                    [("read_date", DESCENDING), ("created_at", DESCENDING)]
+                )
+            ]
+            treatments = [
+                serialize_doc(doc)
+                for doc in db.oncocare_treatments.find().sort(
+                    [("is_primary", DESCENDING), ("updated_at", DESCENDING)]
+                )
+            ]
+            primary_treatment = next(
+                (t for t in treatments if t.get("is_primary")),
+                treatments[0] if treatments else None,
+            )
+            seen = set()
+            for a in articles:
+                ct = (a.get("cancer_type") or "").strip()
+                if ct and ct.lower() not in seen:
+                    seen.add(ct.lower())
+                    cancer_types.append(ct)
+        except Exception as exc:
+            db_err = str(exc)
+
+    payload = {
+        "articles": articles,
+        "treatments": treatments,
+        "primary_treatment": primary_treatment,
+        "cancer_types": cancer_types,
+        "db_connected": db is not None,
+        "db_error": db_err,
+    }
+    ttl = PUBLIC_CACHE_TTL if db is not None else 60
+    entry.update({"value": payload, "expires": now + ttl})
+    return payload
 
 
 def safe_url(raw_url: str) -> str:
@@ -133,6 +220,22 @@ def add_security_and_seo_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
     response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
     response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+
+    path = request.path or "/"
+    if path.startswith("/admin") or path.startswith("/api/admin"):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+    elif path.startswith("/api/"):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        response.headers["Cache-Control"] = "no-store"
+    elif path.startswith("/static/") or path.startswith("/assets/"):
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+    elif response.status_code == 200 and "text/html" in response.content_type:
+        response.headers.setdefault(
+            "Cache-Control",
+            "public, max-age=0, s-maxage=300, stale-while-revalidate=86400",
+        )
     return response
 
 
@@ -142,91 +245,61 @@ def add_security_and_seo_headers(response):
 
 @app.route("/")
 def index():
-    db, db_err = get_db()
-    latest_articles = []
-    primary_treatment = None
-    article_count = 0
-
-    if db is not None:
-        try:
-            article_count = db.oncocare_articles.count_documents({})
-            cursor = db.oncocare_articles.find().sort(
-                [("read_date", DESCENDING), ("created_at", DESCENDING)]
-            ).limit(3)
-            latest_articles = [serialize_doc(doc) for doc in cursor]
-
-            primary_doc = db.oncocare_treatments.find_one(
-                {"is_primary": True}, sort=[("updated_at", DESCENDING)]
-            )
-            if not primary_doc:
-                primary_doc = db.oncocare_treatments.find_one(sort=[("updated_at", DESCENDING)])
-            if primary_doc:
-                primary_treatment = serialize_doc(primary_doc)
-        except Exception:
-            pass
-
+    article_count, db_connected = get_cached_article_count()
     return render_template(
         "index.html",
         site_url=SITE_URL,
-        latest_articles=latest_articles,
-        primary_treatment=primary_treatment,
         article_count=article_count,
-        db_connected=db is not None,
+        db_connected=db_connected,
     )
+
+
+@app.route("/about")
+@app.route("/about/")
+def about():
+    article_count, db_connected = get_cached_article_count()
+    return render_template(
+        "about.html",
+        site_url=SITE_URL,
+        article_count=article_count,
+        db_connected=db_connected,
+    )
+
+
+@app.route("/skills")
+@app.route("/skills/")
+def skills():
+    return render_template("skills.html", site_url=SITE_URL)
+
+
+@app.route("/contact")
+@app.route("/contact/")
+def contact():
+    return render_template("contact.html", site_url=SITE_URL)
 
 
 @app.route("/dr-rajan-poudel")
 @app.route("/dr-rajan-poudel/")
+@app.route("/rajan-poudel")
+@app.route("/rajan-poudel/")
 def dr_rajan_poudel_redirect():
-    """Canonical redirect so alternate branded URL resolves cleanly to home."""
+    """Canonical redirect so alternate branded URLs resolve cleanly to home."""
     return redirect(url_for("index"), code=301)
 
 
 @app.route("/oncocare")
 @app.route("/oncocare/")
 def oncocare():
-    db, db_err = get_db()
-    articles = []
-    treatments = []
-    primary_treatment = None
-    cancer_types = []
-
-    if db is not None:
-        try:
-            articles = [
-                serialize_doc(doc)
-                for doc in db.oncocare_articles.find().sort(
-                    [("read_date", DESCENDING), ("created_at", DESCENDING)]
-                )
-            ]
-            treatments = [
-                serialize_doc(doc)
-                for doc in db.oncocare_treatments.find().sort(
-                    [("is_primary", DESCENDING), ("updated_at", DESCENDING)]
-                )
-            ]
-            primary_treatment = next(
-                (t for t in treatments if t.get("is_primary")),
-                treatments[0] if treatments else None,
-            )
-            seen = set()
-            for a in articles:
-                ct = (a.get("cancer_type") or "").strip()
-                if ct and ct.lower() not in seen:
-                    seen.add(ct.lower())
-                    cancer_types.append(ct)
-        except Exception:
-            pass
-
+    data = get_cached_oncocare_data()
     return render_template(
         "oncocare.html",
         site_url=SITE_URL,
-        articles=articles,
-        treatments=treatments,
-        primary_treatment=primary_treatment,
-        cancer_types=cancer_types,
-        db_connected=db is not None,
-        db_error=db_err,
+        articles=data["articles"],
+        treatments=data["treatments"],
+        primary_treatment=data["primary_treatment"],
+        cancer_types=data["cancer_types"],
+        db_connected=data["db_connected"],
+        db_error=data["db_error"],
     )
 
 
@@ -236,17 +309,33 @@ def legacy_assets(filename):
     return send_from_directory(app.static_folder, filename)
 
 
+@app.route("/favicon.ico")
+def favicon_ico():
+    """Serve crisp PNG favicon for browsers and crawlers requesting /favicon.ico."""
+    return send_from_directory(
+        os.path.join(app.static_folder, "img"),
+        "favicon.png",
+        mimetype="image/png",
+    )
+
+
 @app.route("/robots.txt")
 def robots_txt():
     content = (
         "User-agent: *\n"
         "Allow: /\n"
+        "Allow: /about\n"
+        "Allow: /skills\n"
         "Allow: /oncocare\n"
+        "Allow: /contact\n"
         "Disallow: /admin\n"
+        "Disallow: /admin/\n"
         "Disallow: /api/\n\n"
         f"Sitemap: {SITE_URL}/sitemap.xml\n"
     )
-    return Response(content, mimetype="text/plain")
+    resp = Response(content, mimetype="text/plain")
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 @app.route("/sitemap.xml")
@@ -261,16 +350,42 @@ def sitemap_xml():
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>{SITE_URL}/static/img/rajan.jpg</image:loc>
-      <image:title>Dr. Rajan Poudel - MBBS Scholar at Chitwan Medical College, Nepal</image:title>
-      <image:caption>Dr. Rajan Poudel (Rajan Poudel), MBBS scholar and medical researcher in Nepal</image:caption>
+      <image:loc>{SITE_URL}/static/img/rajan-about-opt.jpg</image:loc>
+      <image:title>Rajan Poudel (Dr. Rajan Poudel), MBBS Student and Software Developer in Nepal</image:title>
+      <image:caption>Rajan Poudel (Dr. Rajan Poudel), MBBS student at Chitwan Medical College, Nepal</image:caption>
     </image:image>
+    <image:image>
+      <image:loc>{SITE_URL}/static/img/og-image.jpg</image:loc>
+      <image:title>Rajan Poudel — Dr. Rajan Poudel Official Portfolio</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>{SITE_URL}/about</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+    <image:image>
+      <image:loc>{SITE_URL}/static/img/rajan-about-opt.jpg</image:loc>
+      <image:title>About Rajan Poudel (Dr. Rajan Poudel)</image:title>
+    </image:image>
+  </url>
+  <url>
+    <loc>{SITE_URL}/skills</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
   </url>
   <url>
     <loc>{SITE_URL}/oncocare</loc>
     <lastmod>{today}</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>{SITE_URL}/contact</loc>
+    <lastmod>{today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>{SITE_URL}/static/Rajan-Poudel-cv.pdf</loc>
@@ -279,28 +394,40 @@ def sitemap_xml():
     <priority>0.6</priority>
   </url>
 </urlset>"""
-    return Response(xml, mimetype="application/xml")
+    resp = Response(xml, mimetype="application/xml")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 @app.route("/manifest.webmanifest")
 def webmanifest():
     manifest = {
-        "name": "Dr. Rajan Poudel | MBBS & OncoCare Portfolio",
-        "short_name": "Dr. Rajan Poudel",
-        "description": "Personal medical portfolio and OncoCare oncology reading portal of Dr. Rajan Poudel (MBBS Scholar, Nepal).",
+        "name": "Rajan Poudel | Dr. Rajan Poudel Portfolio & OncoCare",
+        "short_name": "Rajan Poudel",
+        "description": "Official portfolio and OncoCare oncology research portal of Rajan Poudel (Dr. Rajan Poudel), MBBS student and software developer in Nepal.",
         "start_url": "/",
         "display": "standalone",
-        "background_color": "#F7F9FA",
-        "theme_color": "#0D7377",
+        "background_color": "#0b0b0f",
+        "theme_color": "#0b0b0f",
         "icons": [
             {
-                "src": "/static/img/favicon.png",
+                "src": "/static/img/icon-192.png",
                 "sizes": "192x192",
                 "type": "image/png",
-            }
+                "purpose": "any maskable",
+            },
+            {
+                "src": "/static/img/icon-512.png",
+                "sizes": "512x512",
+                "type": "image/png",
+                "purpose": "any maskable",
+            },
         ],
     }
-    return jsonify(manifest)
+    resp = jsonify(manifest)
+    resp.mimetype = "application/manifest+json"
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 # ==============================================================================
@@ -566,8 +693,8 @@ def admin_create_article():
 
     if len(title) < 3 or len(title) > 250:
         return jsonify({"ok": False, "error": "Article title is required (3-250 chars)."}), 400
-    if len(short_note) < 3 or len(short_note) > 1000:
-        return jsonify({"ok": False, "error": "Short clinical note is required (3-1000 chars)."}), 400
+    if len(short_note) > 1000:
+        return jsonify({"ok": False, "error": "Note must be under 1000 characters."}), 400
 
     doc = {
         "title": title,
@@ -581,6 +708,7 @@ def admin_create_article():
     }
 
     res = db.oncocare_articles.insert_one(doc)
+    invalidate_public_cache()
     created = db.oncocare_articles.find_one({"_id": res.inserted_id})
     return jsonify({"ok": True, "article": serialize_doc(created)}), 201
 
@@ -599,8 +727,8 @@ def admin_update_article(article_id):
     data = request.get_json(silent=True) or {}
     title = (data.get("title") or "").strip()
     short_note = (data.get("short_note") or "").strip()
-    if len(title) < 3 or len(short_note) < 3:
-        return jsonify({"ok": False, "error": "Title and short note are required."}), 400
+    if len(title) < 3:
+        return jsonify({"ok": False, "error": "Article title is required."}), 400
 
     updates = {
         "title": title[:250],
@@ -617,6 +745,7 @@ def admin_update_article(article_id):
     if res.matched_count == 0:
         return jsonify({"ok": False, "error": "Article not found."}), 404
 
+    invalidate_public_cache()
     updated = db.oncocare_articles.find_one({"_id": oid})
     return jsonify({"ok": True, "article": serialize_doc(updated)})
 
@@ -635,6 +764,7 @@ def admin_delete_article(article_id):
     res = db.oncocare_articles.delete_one({"_id": oid})
     if res.deleted_count == 0:
         return jsonify({"ok": False, "error": "Article not found."}), 404
+    invalidate_public_cache()
     return jsonify({"ok": True})
 
 
@@ -692,6 +822,7 @@ def admin_create_treatment():
     }
 
     res = db.oncocare_treatments.insert_one(doc)
+    invalidate_public_cache()
     created = db.oncocare_treatments.find_one({"_id": res.inserted_id})
     return jsonify({"ok": True, "treatment": serialize_doc(created)}), 201
 
@@ -736,6 +867,7 @@ def admin_update_treatment(treatment_id):
     if res.matched_count == 0:
         return jsonify({"ok": False, "error": "Treatment not found."}), 404
 
+    invalidate_public_cache()
     updated = db.oncocare_treatments.find_one({"_id": oid})
     return jsonify({"ok": True, "treatment": serialize_doc(updated)})
 
@@ -754,6 +886,7 @@ def admin_delete_treatment(treatment_id):
     res = db.oncocare_treatments.delete_one({"_id": oid})
     if res.deleted_count == 0:
         return jsonify({"ok": False, "error": "Treatment not found."}), 404
+    invalidate_public_cache()
     return jsonify({"ok": True})
 
 
