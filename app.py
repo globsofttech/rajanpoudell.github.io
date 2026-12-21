@@ -47,73 +47,84 @@ app.config.update(
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=os.environ.get("VERCEL", "") == "1",
     PERMANENT_SESSION_LIFETIME=60 * 60 * 24 * 7,
+    SEND_FILE_MAX_AGE_DEFAULT=60 * 60 * 24 * 365,
 )
 
 SITE_URL = os.environ.get("SITE_URL", "https://rajan-poudel.com.np").rstrip("/")
-ASSET_VERSION = os.environ.get("ASSET_VERSION", "20261221")
-PUBLIC_CACHE_TTL = 60  # seconds
 
 _mongo_client = None
-_mongo_last_ok = 0.0
-_public_cache = {}
+_cache = {
+    "article_count": {"value": 0, "expires": 0.0, "connected": False},
+    "oncocare": {"value": None, "expires": 0.0},
+}
+PUBLIC_CACHE_TTL = 300  # 5 minutes
 
 
 def invalidate_public_cache():
-    """Clear cached public OncoCare queries after admin changes."""
-    _public_cache.clear()
+    """Clear cached public data whenever admin modifies OncoCare content."""
+    _cache["article_count"]["expires"] = 0.0
+    _cache["oncocare"]["expires"] = 0.0
 
 
-def _get_cached_oncocare_summary():
-    now = time.monotonic()
-    hit = _public_cache.get("summary")
-    if hit and (now - hit["ts"]) < PUBLIC_CACHE_TTL:
-        return hit["data"]
+def get_db(ping: bool = False):
+    """Return (db, error_message) using a cached MongoClient for MongoDB Atlas."""
+    global _mongo_client
+    uri = os.environ.get("MONGODB_URI", "").strip()
+    if not uri:
+        return None, "MONGODB_URI is not configured in environment variables."
 
-    db, _ = get_db()
-    data = {
-        "latest_articles": [],
-        "primary_treatment": None,
-        "article_count": 0,
-        "db_connected": db is not None,
-    }
-    if db is not None:
-        try:
-            data["article_count"] = db.oncocare_articles.count_documents({})
-            cursor = db.oncocare_articles.find().sort(
-                [("read_date", DESCENDING), ("created_at", DESCENDING)]
-            ).limit(3)
-            data["latest_articles"] = [serialize_doc(doc) for doc in cursor]
-
-            primary_doc = db.oncocare_treatments.find_one(
-                {"is_primary": True}, sort=[("updated_at", DESCENDING)]
+    db_name = os.environ.get("MONGODB_DB_NAME", "rajan_portfolio").strip() or "rajan_portfolio"
+    try:
+        if _mongo_client is None:
+            _mongo_client = MongoClient(
+                uri,
+                tlsCAFile=certifi.where(),
+                serverSelectionTimeoutMS=2500,
+                connectTimeoutMS=2500,
+                socketTimeoutMS=4000,
             )
-            if not primary_doc:
-                primary_doc = db.oncocare_treatments.find_one(sort=[("updated_at", DESCENDING)])
-            if primary_doc:
-                data["primary_treatment"] = serialize_doc(primary_doc)
-        except Exception:
-            invalidate_mongo_client()
-            data["db_connected"] = False
-
-    _public_cache["summary"] = {"ts": now, "data": data}
-    return data
+        db = _mongo_client[db_name]
+        if ping:
+            _mongo_client.admin.command("ping")
+        return db, None
+    except Exception as exc:
+        _mongo_client = None
+        return None, f"MongoDB connection failed: {exc}"
 
 
-def _get_cached_oncocare_full():
+def get_cached_article_count():
+    """Return (article_count, db_connected) with a 5-min in-memory TTL cache."""
     now = time.monotonic()
-    hit = _public_cache.get("full")
-    if hit and (now - hit["ts"]) < PUBLIC_CACHE_TTL:
-        return hit["data"]
+    entry = _cache["article_count"]
+    if now < entry["expires"]:
+        return entry["value"], entry["connected"]
 
-    db, db_err = get_db()
-    data = {
-        "articles": [],
-        "treatments": [],
-        "primary_treatment": None,
-        "cancer_types": [],
-        "db_connected": db is not None,
-        "db_error": db_err,
-    }
+    db, _ = get_db(ping=False)
+    if db is None:
+        entry.update({"value": 0, "connected": False, "expires": now + 60})
+        return 0, False
+
+    try:
+        count = db.oncocare_articles.count_documents({})
+        entry.update({"value": count, "connected": True, "expires": now + PUBLIC_CACHE_TTL})
+        return count, True
+    except Exception:
+        return entry["value"], False
+
+
+def get_cached_oncocare_data():
+    """Return cached OncoCare articles, treatments, primary_treatment, cancer_types, and db state."""
+    now = time.monotonic()
+    entry = _cache["oncocare"]
+    if entry["value"] is not None and now < entry["expires"]:
+        return entry["value"]
+
+    db, db_err = get_db(ping=False)
+    articles = []
+    treatments = []
+    primary_treatment = None
+    cancer_types = []
+
     if db is not None:
         try:
             articles = [
@@ -133,62 +144,25 @@ def _get_cached_oncocare_full():
                 treatments[0] if treatments else None,
             )
             seen = set()
-            cancer_types = []
             for a in articles:
                 ct = (a.get("cancer_type") or "").strip()
                 if ct and ct.lower() not in seen:
                     seen.add(ct.lower())
                     cancer_types.append(ct)
-            data.update(
-                {
-                    "articles": articles,
-                    "treatments": treatments,
-                    "primary_treatment": primary_treatment,
-                    "cancer_types": cancer_types,
-                }
-            )
         except Exception as exc:
-            invalidate_mongo_client()
-            data["db_connected"] = False
-            data["db_error"] = f"MongoDB query failed: {exc}"
+            db_err = str(exc)
 
-    _public_cache["full"] = {"ts": now, "data": data}
-    return data
-
-
-def invalidate_mongo_client():
-    global _mongo_client, _mongo_last_ok
-    _mongo_client = None
-    _mongo_last_ok = 0.0
-
-
-def get_db():
-    """Return (db, error_message) using a cached MongoClient without pinging every request."""
-    global _mongo_client, _mongo_last_ok
-    uri = os.environ.get("MONGODB_URI", "").strip()
-    if not uri:
-        return None, "MONGODB_URI is not configured in environment variables."
-
-    db_name = os.environ.get("MONGODB_DB_NAME", "rajan_portfolio").strip() or "rajan_portfolio"
-    now = time.monotonic()
-    try:
-        if _mongo_client is None:
-            _mongo_client = MongoClient(
-                uri,
-                tlsCAFile=certifi.where(),
-                serverSelectionTimeoutMS=3000,
-                connectTimeoutMS=3000,
-                socketTimeoutMS=4000,
-            )
-            _mongo_client.admin.command("ping")
-            _mongo_last_ok = now
-        elif (now - _mongo_last_ok) > 120:
-            _mongo_client.admin.command("ping")
-            _mongo_last_ok = now
-        return _mongo_client[db_name], None
-    except Exception as exc:
-        invalidate_mongo_client()
-        return None, f"MongoDB connection failed: {exc}"
+    payload = {
+        "articles": articles,
+        "treatments": treatments,
+        "primary_treatment": primary_treatment,
+        "cancer_types": cancer_types,
+        "db_connected": db is not None,
+        "db_error": db_err,
+    }
+    ttl = PUBLIC_CACHE_TTL if db is not None else 60
+    entry.update({"value": payload, "expires": now + ttl})
+    return payload
 
 
 def safe_url(raw_url: str) -> str:
@@ -241,15 +215,6 @@ def login_required(fn):
     return wrapper
 
 
-@app.context_processor
-def inject_globals():
-    return {
-        "site_url": SITE_URL,
-        "asset_v": ASSET_VERSION,
-        "current_year": datetime.now(timezone.utc).year,
-    }
-
-
 @app.after_request
 def add_security_and_seo_headers(response):
     response.headers.setdefault("X-Content-Type-Options", "nosniff")
@@ -258,16 +223,18 @@ def add_security_and_seo_headers(response):
     response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
 
     path = request.path or "/"
-    if path.startswith("/admin") or path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-store, private"
+    if path.startswith("/admin") or path.startswith("/api/admin"):
+        response.headers["X-Robots-Tag"] = "noindex, nofollow, noarchive"
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, private"
+    elif path.startswith("/api/"):
         response.headers["X-Robots-Tag"] = "noindex, nofollow"
+        response.headers["Cache-Control"] = "no-store"
     elif path.startswith("/static/") or path.startswith("/assets/"):
         response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
-    elif path in ("/robots.txt", "/sitemap.xml", "/manifest.webmanifest"):
-        response.headers.setdefault("Cache-Control", "public, max-age=3600")
     elif response.status_code == 200 and "text/html" in response.content_type:
         response.headers.setdefault(
-            "Cache-Control", "public, max-age=300, stale-while-revalidate=86400"
+            "Cache-Control",
+            "public, max-age=0, s-maxage=300, stale-while-revalidate=86400",
         )
     return response
 
@@ -278,67 +245,52 @@ def add_security_and_seo_headers(response):
 
 @app.route("/")
 def index():
-    summary = _get_cached_oncocare_summary()
+    article_count, db_connected = get_cached_article_count()
     return render_template(
         "index.html",
         site_url=SITE_URL,
-        latest_articles=summary["latest_articles"],
-        primary_treatment=summary["primary_treatment"],
-        article_count=summary["article_count"],
-        db_connected=summary["db_connected"],
+        article_count=article_count,
+        db_connected=db_connected,
     )
 
 
 @app.route("/about")
+@app.route("/about/")
 def about():
-    summary = _get_cached_oncocare_summary()
+    article_count, db_connected = get_cached_article_count()
     return render_template(
         "about.html",
         site_url=SITE_URL,
-        article_count=summary["article_count"],
+        article_count=article_count,
+        db_connected=db_connected,
     )
 
 
-@app.route("/about/")
-def about_trailing_redirect():
-    return redirect(url_for("about"), code=301)
-
-
 @app.route("/skills")
+@app.route("/skills/")
 def skills():
     return render_template("skills.html", site_url=SITE_URL)
 
 
-@app.route("/skills/")
-def skills_trailing_redirect():
-    return redirect(url_for("skills"), code=301)
-
-
 @app.route("/contact")
+@app.route("/contact/")
 def contact():
     return render_template("contact.html", site_url=SITE_URL)
-
-
-@app.route("/contact/")
-def contact_trailing_redirect():
-    return redirect(url_for("contact"), code=301)
 
 
 @app.route("/dr-rajan-poudel")
 @app.route("/dr-rajan-poudel/")
 @app.route("/rajan-poudel")
 @app.route("/rajan-poudel/")
-@app.route("/home")
-@app.route("/home/")
-@app.route("/index.html")
-def canonical_home_redirect():
-    """Canonical 301 redirect so legacy/alternate branded URLs resolve cleanly to home."""
+def dr_rajan_poudel_redirect():
+    """Canonical redirect so alternate branded URLs resolve cleanly to home."""
     return redirect(url_for("index"), code=301)
 
 
 @app.route("/oncocare")
+@app.route("/oncocare/")
 def oncocare():
-    data = _get_cached_oncocare_full()
+    data = get_cached_oncocare_data()
     return render_template(
         "oncocare.html",
         site_url=SITE_URL,
@@ -351,15 +303,20 @@ def oncocare():
     )
 
 
-@app.route("/oncocare/")
-def oncocare_trailing_redirect():
-    return redirect(url_for("oncocare"), code=301)
-
-
 @app.route("/assets/<path:filename>")
 def legacy_assets(filename):
     """Preserve legacy /assets/... URLs indexed by Google (photo, favicon, CV)."""
-    return send_from_directory(app.static_folder, filename, max_age=31536000)
+    return send_from_directory(app.static_folder, filename)
+
+
+@app.route("/favicon.ico")
+def favicon_ico():
+    """Serve crisp PNG favicon for browsers and crawlers requesting /favicon.ico."""
+    return send_from_directory(
+        os.path.join(app.static_folder, "img"),
+        "favicon.png",
+        mimetype="image/png",
+    )
 
 
 @app.route("/robots.txt")
@@ -371,13 +328,14 @@ def robots_txt():
         "Allow: /skills\n"
         "Allow: /oncocare\n"
         "Allow: /contact\n"
-        "Allow: /static/\n"
         "Disallow: /admin\n"
         "Disallow: /admin/\n"
         "Disallow: /api/\n\n"
         f"Sitemap: {SITE_URL}/sitemap.xml\n"
     )
-    return Response(content, mimetype="text/plain")
+    resp = Response(content, mimetype="text/plain")
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 @app.route("/sitemap.xml")
@@ -392,13 +350,13 @@ def sitemap_xml():
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
     <image:image>
-      <image:loc>{SITE_URL}/static/img/rajan-about.jpg</image:loc>
-      <image:title>Rajan Poudel (Dr. Rajan Poudel) - MBBS Student &amp; Software Developer in Nepal</image:title>
-      <image:caption>Rajan Poudel, MBBS scholar at Chitwan Medical College, founder of GlobSoft Tech, and creator of OncoCare in Nepal</image:caption>
+      <image:loc>{SITE_URL}/static/img/rajan-about-opt.jpg</image:loc>
+      <image:title>Rajan Poudel (Dr. Rajan Poudel), MBBS Student and Software Developer in Nepal</image:title>
+      <image:caption>Rajan Poudel (Dr. Rajan Poudel), MBBS student at Chitwan Medical College, Nepal</image:caption>
     </image:image>
     <image:image>
-      <image:loc>{SITE_URL}/static/img/rajan-og.jpg</image:loc>
-      <image:title>Rajan Poudel | Dr. Rajan Poudel Official Portfolio</image:title>
+      <image:loc>{SITE_URL}/static/img/og-image.jpg</image:loc>
+      <image:title>Rajan Poudel — Dr. Rajan Poudel Official Portfolio</image:title>
     </image:image>
   </url>
   <url>
@@ -407,7 +365,7 @@ def sitemap_xml():
     <changefreq>monthly</changefreq>
     <priority>0.9</priority>
     <image:image>
-      <image:loc>{SITE_URL}/static/img/rajan-about.jpg</image:loc>
+      <image:loc>{SITE_URL}/static/img/rajan-about-opt.jpg</image:loc>
       <image:title>About Rajan Poudel (Dr. Rajan Poudel)</image:title>
     </image:image>
   </url>
@@ -421,13 +379,13 @@ def sitemap_xml():
     <loc>{SITE_URL}/oncocare</loc>
     <lastmod>{today}</lastmod>
     <changefreq>daily</changefreq>
-    <priority>0.9</priority>
+    <priority>0.95</priority>
   </url>
   <url>
     <loc>{SITE_URL}/contact</loc>
     <lastmod>{today}</lastmod>
     <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>{SITE_URL}/static/Rajan-Poudel-cv.pdf</loc>
@@ -436,38 +394,40 @@ def sitemap_xml():
     <priority>0.6</priority>
   </url>
 </urlset>"""
-    return Response(xml, mimetype="application/xml")
+    resp = Response(xml, mimetype="application/xml")
+    resp.headers["Cache-Control"] = "public, max-age=3600"
+    return resp
 
 
 @app.route("/manifest.webmanifest")
 def webmanifest():
     manifest = {
-        "name": "Rajan Poudel | Dr. Rajan Poudel — MBBS, OncoCare & Dev",
+        "name": "Rajan Poudel | Dr. Rajan Poudel Portfolio & OncoCare",
         "short_name": "Rajan Poudel",
-        "description": "Official portfolio of Rajan Poudel (Dr. Rajan Poudel) — MBBS student at Chitwan Medical College, OncoCare cancer notes, and software developer in Nepal.",
+        "description": "Official portfolio and OncoCare oncology research portal of Rajan Poudel (Dr. Rajan Poudel), MBBS student and software developer in Nepal.",
         "start_url": "/",
         "display": "standalone",
-        "background_color": "#F5F8F8",
-        "theme_color": "#0D7377",
+        "background_color": "#0b0b0f",
+        "theme_color": "#0b0b0f",
         "icons": [
             {
                 "src": "/static/img/icon-192.png",
                 "sizes": "192x192",
                 "type": "image/png",
+                "purpose": "any maskable",
             },
             {
-                "src": "/static/img/apple-touch-icon.png",
-                "sizes": "180x180",
+                "src": "/static/img/icon-512.png",
+                "sizes": "512x512",
                 "type": "image/png",
+                "purpose": "any maskable",
             },
         ],
     }
-    return jsonify(manifest)
-
-
-@app.errorhandler(404)
-def page_not_found(_err):
-    return render_template("404.html", site_url=SITE_URL), 404
+    resp = jsonify(manifest)
+    resp.mimetype = "application/manifest+json"
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 # ==============================================================================
@@ -733,8 +693,8 @@ def admin_create_article():
 
     if len(title) < 3 or len(title) > 250:
         return jsonify({"ok": False, "error": "Article title is required (3-250 chars)."}), 400
-    if len(short_note) < 3 or len(short_note) > 1000:
-        return jsonify({"ok": False, "error": "Short clinical note is required (3-1000 chars)."}), 400
+    if len(short_note) > 1000:
+        return jsonify({"ok": False, "error": "Note must be under 1000 characters."}), 400
 
     doc = {
         "title": title,
@@ -767,8 +727,8 @@ def admin_update_article(article_id):
     data = request.get_json(silent=True) or {}
     title = (data.get("title") or "").strip()
     short_note = (data.get("short_note") or "").strip()
-    if len(title) < 3 or len(short_note) < 3:
-        return jsonify({"ok": False, "error": "Title and short note are required."}), 400
+    if len(title) < 3:
+        return jsonify({"ok": False, "error": "Article title is required."}), 400
 
     updates = {
         "title": title[:250],

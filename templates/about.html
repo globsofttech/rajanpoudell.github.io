@@ -1,17 +1,12 @@
 {% extends "base.html" %}
-{% from "_icons.html" import icon %}
 
-{% block title %}About Rajan Poudel (Dr. Rajan Poudel) | MBBS &amp; Developer — Nepal{% endblock %}
-{% block meta_description %}Learn about Rajan Poudel (Dr. Rajan Poudel), an MBBS student at Chitwan Medical College in Nepal, oncology literature curator of OncoCare, self-taught software developer, and founder of GlobSoft Tech.{% endblock %}
+{% block title %}About Rajan Poudel (Dr. Rajan Poudel) | MBBS &amp; Developer{% endblock %}
+{% block meta_description %}Learn about Rajan Poudel (Dr. Rajan Poudel): MBBS student at Chitwan Medical College in Nepal, self-taught full-stack developer, founder of GlobSoft Tech, and creator of OncoCare.{% endblock %}
 {% block canonical %}{{ site_url }}/about{% endblock %}
 {% block hreflang_en %}{{ site_url }}/about{% endblock %}
-{% block hreflang_default %}{{ site_url }}/about{% endblock %}
-{% block og_type %}profile{% endblock %}
-{% block og_title %}About Rajan Poudel (Dr. Rajan Poudel) | MBBS &amp; GlobSoft Tech{% endblock %}
-{% block og_description %}MBBS student at Chitwan Medical College, Nepal. Founder of GlobSoft Tech and curator of daily oncology notes on OncoCare.{% endblock %}
+{% block og_title %}About Rajan Poudel (Dr. Rajan Poudel){% endblock %}
+{% block og_description %}Biography, MBBS studies at Chitwan Medical College in Nepal, GlobSoft Tech, and OncoCare oncology research by Rajan Poudel (Dr. Rajan Poudel).{% endblock %}
 {% block og_url %}{{ site_url }}/about{% endblock %}
-{% block twitter_title %}About Rajan Poudel (Dr. Rajan Poudel){% endblock %}
-{% block twitter_description %}The story behind Rajan Poudel (Dr. Rajan Poudel) — bridging MBBS medicine, OncoCare cancer research, and software development in Nepal.{% endblock %}
 
 {% block structured_data %}
 <script type="application/ld+json">
@@ -23,76 +18,32 @@
       "@id": "{{ site_url }}/about#webpage",
       "url": "{{ site_url }}/about",
       "name": "About Rajan Poudel (Dr. Rajan Poudel)",
-      "isPartOf": { "@id": "{{ site_url }}/#website" },
-      "mainEntity": { "@id": "{{ site_url }}/#person" }
-    },
-    {
-      "@type": "Person",
-      "@id": "{{ site_url }}/#person",
-      "name": "Rajan Poudel",
-      "alternateName": ["Dr. Rajan Poudel", "Dr Rajan Poudel", "Rajan Poudel Nepal"],
-      "givenName": "Rajan",
-      "familyName": "Poudel",
-      "jobTitle": "MBBS Student, Oncology Researcher & Software Developer",
-      "url": "{{ site_url }}/",
-      "image": "{{ site_url }}/static/img/rajan-about.jpg",
-      "affiliation": {
-        "@type": "CollegeOrUniversity",
-        "name": "Chitwan Medical College",
-        "url": "https://cmc.edu.np/"
-      },
-      "worksFor": {
-        "@type": "Organization",
-        "name": "GlobSoft Tech",
-        "url": "https://globsoft.vercel.app"
-      },
-      "sameAs": [
-        "https://linktr.ee/rajanpoudel",
-        "https://globsoft.vercel.app"
-      ]
+      "description": "Biography, MBBS studies at Chitwan Medical College in Nepal, GlobSoft Tech, and OncoCare oncology research.",
+      "mainEntity": {
+        "@type": "Person",
+        "@id": "{{ site_url }}/#person",
+        "name": "Rajan Poudel",
+        "alternateName": ["Dr. Rajan Poudel", "Dr Rajan Poudel"],
+        "honorificPrefix": "Dr.",
+        "url": "{{ site_url }}/",
+        "jobTitle": "MBBS Student & Software Developer",
+        "affiliation": {
+          "@type": "EducationalOrganization",
+          "name": "Chitwan Medical College",
+          "url": "https://cmc.edu.np/"
+        },
+        "worksFor": {
+          "@type": "Organization",
+          "name": "GlobSoft Tech",
+          "url": "https://globsoft.vercel.app"
+        }
+      }
     },
     {
       "@type": "BreadcrumbList",
       "itemListElement": [
-        { "@type": "ListItem", "position": 1, "name": "Home", "item": "{{ site_url }}/" },
+        { "@type": "ListItem", "position": 1, "name": "Rajan Poudel", "item": "{{ site_url }}/" },
         { "@type": "ListItem", "position": 2, "name": "About", "item": "{{ site_url }}/about" }
-      ]
-    },
-    {
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "Who is Rajan Poudel (Dr. Rajan Poudel)?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Rajan Poudel, also searched as Dr. Rajan Poudel, is an MBBS student at Chitwan Medical College in Nepal, a self-taught full-stack software developer, founder of GlobSoft Tech, and curator of the OncoCare cancer research reading portal."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Where is Rajan Poudel studying MBBS?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Rajan Poudel is studying Bachelor of Medicine, Bachelor of Surgery (MBBS) at Chitwan Medical College (CMC) in Bharatpur, Chitwan, Bagmati Province, Nepal."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is GlobSoft Tech?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "GlobSoft Tech is a software initiative founded by Rajan Poudel focused on building practical digital, web, mobile, and healthcare technology solutions."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is OncoCare by Rajan Poudel?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "OncoCare is a public oncology study log where Rajan Poudel publishes short, readable summaries of peer-reviewed cancer research articles and highlights evidence-backed treatments found so far."
-          }
-        }
       ]
     }
   ]
@@ -101,133 +52,89 @@
 {% endblock %}
 
 {% block content %}
-<section class="page-hero">
+<section class="page-hero section">
     <div class="container">
-        <div class="eyebrow-pill">
-            {{ icon('user') }}
-            <span>ABOUT &bull; RAJAN POUDEL</span>
-        </div>
-        <h1>The person behind <em>medicine &amp; code</em>.</h1>
-        <p class="page-hero-lead">
-            <strong>Rajan Poudel</strong> (also searched as <strong>Dr. Rajan Poudel</strong>) is an MBBS student at Chitwan Medical College in Nepal, self-taught software developer, founder of <a href="https://globsoft.vercel.app" target="_blank" rel="noopener noreferrer">GlobSoft Tech</a>, and creator of <strong>OncoCare</strong>.
-        </p>
+        <nav class="breadcrumb-nav" aria-label="Breadcrumb">
+            <a href="{{ url_for('index') }}">Home</a>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">About</span>
+        </nav>
+
+        <div class="section-tag" style="margin-bottom:16px;"><i class="ri-user-line" aria-hidden="true"></i> About</div>
+        <h1 class="page-hero-title">About <span style="color:var(--accent);">Rajan Poudel</span></h1>
+        <p class="page-hero-sub">Dr. Rajan Poudel &mdash; MBBS student at Chitwan Medical College, Nepal, self-taught software developer, founder of GlobSoft Tech, and curator of OncoCare.</p>
     </div>
 </section>
 
-<section class="section" style="padding-top:24px;">
+<section class="about section" style="padding-top:20px;">
     <div class="container">
-        <div class="journey-grid">
-            <div class="portrait-3d-wrap">
-                <div class="portrait-card tilt-3d">
-                    <img src="{{ url_for('static', filename='img/rajan-about.jpg', v=asset_v) }}"
-                         srcset="{{ url_for('static', filename='img/rajan-about-sm.jpg', v=asset_v) }} 540w, {{ url_for('static', filename='img/rajan-about.jpg', v=asset_v) }} 900w"
-                         sizes="(max-width: 760px) 92vw, 440px"
-                         width="900"
-                         height="961"
-                         alt="Rajan Poudel (Dr. Rajan Poudel) — MBBS student and software developer from Nepal"
-                         fetchpriority="high"
-                         decoding="async">
-                    <div class="portrait-float-tag">
-                        <small>CHITWAN, NEPAL</small>
-                        <strong>MBBS &bull; GlobSoft Tech</strong>
-                    </div>
+        <div class="about-grid">
+            <div class="about-image-wrapper">
+                <div class="about-image-card">
+                    <img src="{{ url_for('static', filename='img/rajan-about-opt.jpg') }}" alt="Rajan Poudel (Dr. Rajan Poudel), MBBS student at Chitwan Medical College in Nepal" width="600" height="841" decoding="async" fetchpriority="high">
                 </div>
+                <div class="about-image-decor" aria-hidden="true"></div>
+                <div class="about-image-decor2" aria-hidden="true"></div>
             </div>
 
-            <div class="journey-copy">
-                <h2 class="section-h2">Bridging <em>clinical empathy</em> and practical technology.</h2>
+            <div class="about-text">
+                <h2>Medicine meets software engineering.</h2>
+                <p class="about-role">Chitwan Medical College (CMC) &bull; Bharatpur, Chitwan, Nepal</p>
                 <p>
-                    I am <strong>Rajan Poudel</strong>, currently pursuing my Bachelor of Medicine, Bachelor of Surgery (<strong>MBBS</strong>) at <strong>Chitwan Medical College (CMC)</strong> in Bharatpur, Nepal. Studying medicine has taught me to respect human biology, evidence-based reasoning, and the quiet strength of patients.
+                    I am <strong>Rajan Poudel</strong> (also searched as <strong>Dr. Rajan Poudel</strong>), a first-year MBBS student at <strong>Chitwan Medical College</strong> (CMC/CMCTH) in Bharatpur, Chitwan, Nepal. My academic focus centers on clinical medicine, anatomy and physiology, preventive healthcare, and evidence-based oncology research.
                 </p>
                 <p>
-                    Alongside medical school, I am a self-taught full-stack software developer and founder of <a href="https://globsoft.vercel.app" target="_blank" rel="noopener noreferrer">GlobSoft Tech</a>. I build clean web and mobile software with Python, JavaScript, Flutter, React, and Node.js—always looking for practical intersections between healthcare and technology.
+                    Beyond medical school, I am a self-taught full-stack developer and the founder of <a href="https://globsoft.vercel.app" target="_blank" rel="noopener noreferrer">GlobSoft Tech</a>, where I build web, mobile, and healthcare-oriented software tools using Python, Flask, Next.js, JavaScript, MongoDB, and Flutter.
                 </p>
                 <p>
-                    To stay sharp in oncology, I maintain <strong>OncoCare</strong>: a daily public reading log where I distill peer-reviewed cancer papers into concise, plain-language clinical notes.
+                    To stay disciplined in reading cancer literature, I maintain <a href="{{ url_for('oncocare') }}">OncoCare</a> &mdash; an open research log tracking oncology papers I read and summarizing the most effective treatments found so far.
                 </p>
 
-                <div class="hero-metrics" style="max-width:100%;margin-top:26px;">
-                    <div class="metric-chip">
-                        <strong>MBBS</strong>
-                        <span>Chitwan Medical College</span>
+                <div class="about-stats">
+                    <div class="stat-card">
+                        <div class="stat-number">1st</div>
+                        <div class="stat-label">Year MBBS (CMC)</div>
                     </div>
-                    <div class="metric-chip">
-                        <strong>OncoCare</strong>
-                        <span>{{ article_count if article_count else 'Daily' }} Oncology Notes</span>
+                    <div class="stat-card">
+                        <div class="stat-number">{{ article_count if article_count else 'Daily' }}</div>
+                        <div class="stat-label">OncoCare Studies</div>
                     </div>
-                    <div class="metric-chip">
-                        <strong>5+</strong>
-                        <span>Software Projects</span>
+                    <div class="stat-card">
+                        <div class="stat-number">GlobSoft</div>
+                        <div class="stat-label">Tech Founder</div>
                     </div>
                 </div>
 
-                <div class="hero-ctas" style="margin-top:26px;margin-bottom:0;">
-                    <a href="{{ url_for('skills') }}" class="btn btn-primary btn-sm">
-                        {{ icon('code') }} View Skills &amp; Focus
+                <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;">
+                    <a href="{{ url_for('oncocare') }}" class="btn btn-primary">
+                        <i class="ri-microscope-line" aria-hidden="true"></i> Visit OncoCare
                     </a>
-                    <a href="{{ url_for('oncocare') }}" class="btn btn-soft btn-sm">
-                        {{ icon('microscope') }} Explore OncoCare
+                    <a href="{{ url_for('skills') }}" class="btn btn-outline">
+                        <i class="ri-code-s-slash-line" aria-hidden="true"></i> Explore Skills
                     </a>
-                    <a href="{{ url_for('static', filename='Rajan-Poudel-cv.pdf') }}" class="btn btn-outline btn-sm" download>
-                        {{ icon('download') }} Download CV
+                    <a href="{{ url_for('static', filename='Rajan-Poudel-cv.pdf') }}" class="btn btn-outline" download>
+                        <i class="ri-download-2-line" aria-hidden="true"></i> Download CV
                     </a>
                 </div>
             </div>
         </div>
-    </div>
-</section>
 
-<section class="section pillars-section">
-    <div class="container">
-        <div class="section-head centered">
-            <div class="eyebrow-pill">{{ icon('pulse') }} <span>Trajectory</span></div>
-            <h2>One mind, <em>two complementary worlds</em>.</h2>
-            <p>How medical education, oncology literacy, and software engineering fit together over time.</p>
-        </div>
-
-        <div class="mbbs-stages">
-            <article class="stage-card is-current">
-                <span class="stage-code">01 / PRE-CLINICAL &amp; FOUNDATION</span>
-                <h3>Medicine + Code</h3>
-                <p>Mastering Anatomy, Physiology, and Biochemistry at Chitwan Medical College while shipping full-stack web and mobile systems.</p>
+        <div class="trajectory" style="margin-top:64px;">
+            <article class="trajectory-card active">
+                <span>NOW / 2026</span>
+                <h3>MBBS + OncoCare</h3>
+                <p>Studying clinical foundations at Chitwan Medical College while logging oncology research on OncoCare.</p>
             </article>
-            <article class="stage-card">
-                <span class="stage-code">02 / CLINICAL &amp; ONCOCARE</span>
-                <h3>Oncology Literature</h3>
-                <p>Connecting disease mechanisms with bedside diagnosis and documenting daily cancer trials, targeted therapies, and immunotherapy notes.</p>
-            </article>
-            <article class="stage-card">
-                <span class="stage-code">03 / HEALTH TECHNOLOGY</span>
+            <article class="trajectory-card">
+                <span>VENTURE</span>
                 <h3>GlobSoft Tech</h3>
-                <p>Building human-centered digital tools, healthcare workflows, and practical software products from Nepal for global utility.</p>
+                <p>Leading full-stack digital product and healthcare technology development from Chitwan, Nepal.</p>
             </article>
-        </div>
-    </div>
-</section>
-
-<section class="section">
-    <div class="container">
-        <div class="section-head centered">
-            <h2>Frequently Asked Questions</h2>
-        </div>
-
-        <div class="faq-list">
-            <details class="faq-item" open>
-                <summary>Who is Rajan Poudel (Dr. Rajan Poudel)? {{ icon('chevron-down') }}</summary>
-                <p>Rajan Poudel (commonly searched as <strong>Dr. Rajan Poudel</strong> or <strong>Rajan Poudel Nepal</strong>) is an MBBS student at Chitwan Medical College in Nepal, self-taught software developer, founder of GlobSoft Tech, and creator of the OncoCare oncology reading portal.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Where is Rajan Poudel studying MBBS? {{ icon('chevron-down') }}</summary>
-                <p>He is studying Bachelor of Medicine, Bachelor of Surgery (MBBS) at Chitwan Medical College (CMC) in Bharatpur, Chitwan, Bagmati Province, Nepal.</p>
-            </details>
-            <details class="faq-item">
-                <summary>What is GlobSoft Tech? {{ icon('chevron-down') }}</summary>
-                <p>GlobSoft Tech is a software venture founded by Rajan Poudel focused on clean, practical web, mobile, and healthcare technology products.</p>
-            </details>
-            <details class="faq-item">
-                <summary>What is OncoCare by Rajan Poudel? {{ icon('chevron-down') }}</summary>
-                <p>OncoCare is a public oncology literature log featuring concise daily notes from peer-reviewed cancer studies and a spotlight on effective treatments found so far.</p>
-            </details>
+            <article class="trajectory-card">
+                <span>MISSION</span>
+                <h3>Human-first health</h3>
+                <p>Combining clinical empathy with modern software to make healthcare information clearer and more accessible.</p>
+            </article>
         </div>
     </div>
 </section>

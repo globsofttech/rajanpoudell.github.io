@@ -8,15 +8,21 @@
     }
 })();
 
-/* ===== Particles ===== */
+/* ===== Particles (Desktop & Motion-Allowed Only, Deferred for TBT) ===== */
 (function () {
     const canvas = document.getElementById('particles-canvas');
     if (!canvas) return;
+    if (window.innerWidth < 900 ||
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+        !window.matchMedia('(pointer: fine)').matches) {
+        canvas.remove();
+        return;
+    }
     const ctx = canvas.getContext('2d');
     let particles = [];
     let w, h;
-    const PARTICLE_COUNT = 60;
-    const MAX_DIST = 140;
+    const PARTICLE_COUNT = 34;
+    const MAX_DIST = 130;
 
     function resize() {
         w = canvas.width = window.innerWidth;
@@ -77,12 +83,20 @@
 
     resize();
     createParticles();
-    draw();
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(draw, { timeout: 1500 });
+    } else {
+        setTimeout(draw, 400);
+    }
 
+    let resizeTimer;
     window.addEventListener('resize', function () {
-        resize();
-        createParticles();
-    });
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () {
+            resize();
+            createParticles();
+        }, 180);
+    }, { passive: true });
 })();
 
 /* ===== Navbar Scroll ===== */
@@ -131,6 +145,7 @@
 
     function closeNav() {
         toggle.classList.remove('active');
+        toggle.setAttribute('aria-expanded', 'false');
         navLinks.classList.remove('open');
         overlay.classList.remove('visible');
         document.body.style.overflow = '';
@@ -142,6 +157,7 @@
             closeNav();
         } else {
             toggle.classList.add('active');
+            toggle.setAttribute('aria-expanded', 'true');
             navLinks.classList.add('open');
             overlay.classList.add('visible');
             document.body.style.overflow = 'hidden';
@@ -170,16 +186,26 @@
         entries.forEach(function (entry) {
             if (entry.isIntersecting) {
                 entry.target.classList.add('revealed');
+                observer.unobserve(entry.target);
             }
         });
     }, {
-        threshold: 0.15,
-        rootMargin: '0px 0px -40px 0px'
+        threshold: 0.05,
+        rootMargin: '0px 0px -20px 0px'
     });
 
     reveals.forEach(function (el) {
         observer.observe(el);
     });
+    // Ensure elements already above or in viewport are visible immediately
+    setTimeout(function () {
+        reveals.forEach(function (el) {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight + 60) {
+                el.classList.add('revealed');
+            }
+        });
+    }, 300);
 })();
 
 /* ===== Skill Bars Animation ===== */
